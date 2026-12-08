@@ -2,6 +2,8 @@
 
 The Harmonic Loop website, hosted on GitHub Pages at https://bisse123.github.io/Harmonic-Loop-Legal/.
 
+Pages serves `main`. Every export lands on `dev`; merging `dev` into `main` publishes it.
+
 - `index.html` is the home page.
 - Every page is written by the game repository's `node Tools/Website/site.js export` (`Tools/Exporters/Site/`, no
   Unity needed) from `LegalDocuments.cs`, `AboutInfo.cs` and the game's definitions, straight into this folder when it
