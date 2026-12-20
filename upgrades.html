@@ -1,0 +1,937 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upgrades - Harmonic Loop</title>
+<meta name="description" content="Every research, augment, Vault and relic upgrade: when it opens, what it gives and what it costs. Harmonic Loop.">
+<meta name="theme-color" content="#070a18">
+<link rel="icon" type="image/png" href="assets/img/app-icon.png">
+<style>
+.upgrades {
+  --surface: #10152e; --raised: #1a2147; --line: rgba(130, 155, 255, 0.22);
+  --fg: #eef1ff; --muted: #b8c0e3; --accent: #38d6ff; --accent-soft: rgba(56, 214, 255, 0.16); --on-accent: #06202b; --scrim: rgba(3, 5, 14, 0.72);
+  --display: "Barlow", system-ui, sans-serif; --body: "Barlow", system-ui, sans-serif;
+  padding-block: 28px 56px;
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.upgrades .page { max-width: none; padding: 0; }
+.upgrades table { border-collapse: separate; }
+.upgrades .page {
+  max-width: 1480px; margin: 0 auto; display: grid; gap: 18px; padding-block: 24px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.upgrades .page > * { min-width: 0; }
+.upgrades .top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+.upgrades h1 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 34px; letter-spacing: .01em; line-height: 1.1; text-wrap: balance; }
+.upgrades .sibling { color: var(--accent); font-weight: 600; text-decoration: none; }
+.upgrades .lead { margin: 4px 0 0; color: var(--muted); max-width: 80ch; }
+.upgrades .systems { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+.upgrades .system {
+  font: inherit; font-family: var(--display); font-weight: 600; font-size: 18px; letter-spacing: .02em; color: var(--muted);
+  background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px 6px; cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline;
+}
+.upgrades .system small { font-family: var(--body); font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.upgrades .system[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+.upgrades .tiers { display: grid; gap: 6px; }
+.upgrades .tier {
+  display: grid; grid-template-rows: 64px auto auto; gap: 3px; padding: 6px 4px; border: 1px solid transparent; border-radius: 4px;
+  background: none; color: var(--fg); font: inherit; cursor: pointer; text-align: center;
+}
+.upgrades .tier[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.upgrades .tier:focus-visible, .upgrades .system:focus-visible, .upgrades input:focus-visible, .upgrades select:focus-visible, .upgrades th button:focus-visible, .upgrades .sibling:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.upgrades .well { display: flex; align-items: flex-end; justify-content: center; }
+.upgrades .bar { width: 100%; max-width: 44px; background: var(--accent); border-radius: 2px 2px 0 0; }
+.upgrades .tier b { font-family: var(--display); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.upgrades .tier span { font-size: 12px; color: var(--muted); }
+.upgrades .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.upgrades .controls input, .upgrades .controls select {
+  font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; min-height: 38px;
+}
+.upgrades .controls input { flex: 1 1 220px; min-width: 0; }
+.upgrades .controls select { max-width: 100%; }
+.upgrades .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+.upgrades .scroll { overflow: auto; max-height: 76vh; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+.upgrades table { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.upgrades .scroll table { min-width: 1040px; }
+.upgrades th, .upgrades td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.upgrades thead th { position: sticky; background: var(--raised); z-index: 2; font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: .03em; white-space: nowrap; }
+.upgrades thead tr:first-child th { top: 0; }
+.upgrades thead tr:nth-child(2) th { top: 35px; }
+.upgrades .band { text-align: left; color: var(--accent); }
+.upgrades .band.start, .upgrades .start { border-left: 2px solid var(--line); }
+.upgrades th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; }
+.upgrades th button::after { content: "↕"; color: var(--muted); font-size: 12px; }
+.upgrades th[aria-sort="ascending"] button::after { content: "↑"; color: var(--accent); }
+.upgrades th[aria-sort="descending"] button::after { content: "↓"; color: var(--accent); }
+.upgrades td.name { font-weight: 600; min-width: 170px; }
+.upgrades td.name small, .upgrades td.when small { display: block; font-weight: 400; color: var(--muted); }
+.upgrades td.when { white-space: nowrap; }
+.upgrades td.when small { white-space: normal; min-width: 130px; }
+.upgrades td.num { white-space: nowrap; }
+.upgrades td.bonus { min-width: 160px; }
+.upgrades #rows tr { cursor: pointer; }
+.upgrades .open { all: unset; cursor: pointer; font-weight: 600; color: var(--accent); }
+.upgrades .open:focus-visible, .upgrades .close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.upgrades .levels {
+  position: fixed; inset: 0 0 0 auto; width: min(760px, 100%); max-width: 100%; height: 100%; max-height: 100%; margin: 0; padding: 0;
+  border: 0; border-left: 1px solid var(--line); background: var(--surface); color: var(--fg); overflow: hidden;
+}
+.upgrades .levels[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.upgrades .levels::backdrop { background: var(--scrim); }
+.upgrades .levels header {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: start; background: var(--raised);
+  padding-block: calc(14px + env(safe-area-inset-top, 0px)) 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.upgrades .levels h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.1; text-wrap: balance; }
+.upgrades .levels header p { margin: 0; color: var(--muted); grid-column: 1 / -1; }
+.upgrades .close {
+  font: inherit; font-weight: 600; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
+  padding: 6px 12px; min-height: 38px; cursor: pointer;
+}
+.upgrades .ladder { overflow: auto; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.upgrades .ladder h3 {
+  margin: 0; padding: 14px 10px 6px; font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: .02em; color: var(--accent);
+}
+.upgrades .ladder p.sub { margin: 0; padding: 0 10px 8px; color: var(--muted); }
+.upgrades .ladder dl.formulas { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; padding: 0 10px 6px; }
+.upgrades .ladder dl.formulas dt { color: var(--muted); }
+.upgrades .ladder dl.formulas dd { margin: 0; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+.upgrades .ladder dl.formulas { grid-template-columns: 1fr; gap: 2px; }
+.upgrades .ladder dl.formulas dd { margin-bottom: 8px; }
+}
+.upgrades .ladder table { min-width: 560px; }
+.upgrades .ladder thead th { top: 0; }
+.upgrades .ladder td { white-space: nowrap; }
+.upgrades .ladder td.step-bonus { white-space: normal; min-width: 160px; }
+.upgrades .ladder th.lvl, .upgrades .ladder td.lvl { color: var(--muted); text-align: right; width: 1%; }
+.upgrades .ladder tr.final td { font-weight: 600; }
+.upgrades .empty { padding: 28px; text-align: center; color: var(--muted); }
+.upgrades .foot { color: var(--muted); max-width: 90ch; margin: 0; }
+@media (max-width: 720px) {
+.upgrades .tiers { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; }
+.upgrades .tier { grid-template-rows: 40px auto auto; }
+.upgrades h1 { font-size: 28px; }
+.upgrades .system { font-size: 16px; padding-inline: 10px; }
+}
+</style>
+
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="index.html" aria-label="Harmonic Loop home"><img src="assets/img/logo.png" alt="" width="36" height="36"><span>HARMONIC LOOP</span></a>
+<nav class="site-nav" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="upgrades.html" aria-current="page">Upgrades</a>
+<a href="privacy-policy.html">Privacy</a>
+<a href="terms-of-service.html">Terms</a>
+<a href="support.html">Support</a>
+</nav>
+</div>
+</header>
+<main id="main">
+<div class="doc-hero">
+<div class="wrap">
+<p class="eyebrow">Harmonic Loop</p>
+<h1>Upgrades</h1>
+<ul class="meta"><li>Every research, augment, Vault and relic upgrade: when it opens, what it gives and what it costs</li></ul>
+</div>
+</div>
+<div class="wrap upgrades">
+<div class="page">
+  <header>
+        <p class="lead" id="lead"></p>
+  </header>
+  <nav class="systems" id="systems" role="tablist" aria-label="Upgrade systems"></nav>
+  <section class="tiers" id="tiers" aria-label="Upgrades opened at each ascension"></section>
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search by name, group or bonus" aria-label="Search by name, group or bonus">
+    <select id="group" aria-label="Group"></select>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr id="bands"></tr>
+        <tr id="head"></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>Nothing matches. Clear the search or choose another tier.</p>
+  </div>
+  <dialog class="levels" id="levels" aria-labelledby="levels-name">
+    <header>
+      <h2 id="levels-name"></h2>
+      <button class="close" id="levels-close" type="button">Close</button>
+      <p id="levels-when"></p>
+    </header>
+    <div class="ladder" id="levels-steps"></div>
+  </dialog>
+  <p class="foot" id="foot"></p>
+</div>
+</div>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<span>&copy; 2026 Eigenspace Studios</span>
+<nav aria-label="Footer">
+<a href="index.html">Home</a>
+<a href="upgrades.html">Upgrades</a>
+<a href="privacy-policy.html">Privacy Policy</a>
+<a href="terms-of-service.html">Terms of Service</a>
+<a href="support.html">Support</a>
+<a href="delete-account.html">Delete account</a>
+<a href="support.html#contact">Contact</a>
+<a href="https://discord.gg/uu37kWzzvQ">Discord</a>
+</nav>
+</div>
+</footer>
+<script>
+const Levels = (() => {
+  const SUFFIXES = ["", "K", "M", "B", "T", "Q"];
+
+  /**
+   * Writes a number as the game's "0.##" formats do: fifteen significant figures, then rounded half away from zero.
+   * @param {number} value The number.
+   * @param {number} decimals The most decimals shown; trailing zeros are dropped.
+   * @param {boolean} [grouped] Whether thousands are grouped with commas.
+   * @returns {string} Such as "1.05", "-3" or "1,000".
+   */
+  function fixed(value, decimals, grouped) {
+    const exact = Number(Math.abs(value).toPrecision(15));
+    const rounded = Number(Math.round(Number(`${exact}e${decimals}`)) + `e-${decimals}`);
+    const text = grouped
+      ? rounded.toLocaleString("en-US", { maximumFractionDigits: decimals })
+      : String(Number(rounded.toFixed(decimals)));
+    return (value < 0 && rounded !== 0 ? "-" : "") + text;
+  }
+
+  /**
+   * The game's suffix for a power-of-thousand step (NumberFormat.Suffix).
+   * @param {number} step The step, 0 being units.
+   * @returns {string} A named suffix up to Q, then aa through zz.
+   */
+  function suffix(step) {
+    if (step < SUFFIXES.length) return SUFFIXES[step];
+    const j = step - SUFFIXES.length;
+    return String.fromCharCode(97 + Math.floor(j / 26), 97 + (j % 26));
+  }
+
+  /**
+   * A number shortened as the game shows it (NumberFormat.Compact): cut below ten thousand, and carried to the next
+   * suffix where its figures would read as a thousand.
+   * @param {number} value The number.
+   * @param {number} [decimals] The decimals shown below a thousand.
+   * @returns {string} Such as "950", "9999", "12.5K" or "1M" for 999,995.
+   */
+  function compact(value, decimals = 0) {
+    const size = Math.abs(value);
+    if (size < 1000) return fixed(truncated(value, decimals), decimals);
+    if (size < 10000) return String(wholePart(value));
+    let step = Math.floor(Math.log10(size) / 3);
+    let scaled = value / Math.pow(1000, step);
+    if (Math.abs(scaled) >= 1000 - 0.005) {
+      scaled /= 1000;
+      step++;
+    }
+    return fixed(scaled, 2) + suffix(step);
+  }
+
+  /**
+   * A number cut toward zero to a count of decimals, one within float error of the next step reading as it.
+   * @param {number} value The number.
+   * @param {number} decimals The decimals kept.
+   * @returns {number} The number cut, such as 999 for 999.6 at no decimals.
+   */
+  function truncated(value, decimals) {
+    const scale = Math.pow(10, decimals);
+    const cut = Math.floor(Math.abs(value) * scale * (1 + 1e-6)) / scale;
+    return value < 0 ? -cut : cut;
+  }
+
+  /**
+   * A number's whole part toward zero, one within rounding error of a whole number reading as it (BigNumber.Floor).
+   * @param {number} value The number.
+   * @returns {number} The whole part.
+   */
+  function wholePart(value) {
+    const size = Math.abs(value);
+    const nearest = Math.round(size);
+    const whole = Math.abs(size - nearest) <= 1e-12 * Math.max(1, size) ? nearest : Math.floor(size);
+    return value < 0 ? -whole : whole;
+  }
+
+  /**
+   * A factor as the game writes a multiplier of any size (NumberFormat.Factor).
+   * @param {number} factor The factor.
+   * @returns {string} Such as "×1.014" or "×281.47T".
+   */
+  function factor(factor) {
+    return "×" + compact(factor, factor < 10 ? 3 : factor < 100 ? 2 : 1);
+  }
+
+  /**
+   * A length of time in whole units, largest first (NumberFormat.Units).
+   * @param {number} seconds The length; rounded up, negative reads as zero.
+   * @returns {string} Such as "2d3h" or "0s".
+   */
+  function units(seconds) {
+    let left = Math.ceil(Math.max(0, seconds));
+    if (left === 0) return "0s";
+    let text = "";
+    for (const [size, unit] of [[86400, "d"], [3600, "h"], [60, "m"], [1, "s"]]) {
+      const count = Math.floor(left / size);
+      left -= count * size;
+      if (count > 0) text += count + unit;
+    }
+    return text;
+  }
+
+  /**
+   * Rounds half to even, as C#'s Math.Round does.
+   * @param {number} value The number.
+   * @returns {number} The nearest whole number.
+   */
+  function roundEven(value) {
+    const floor = Math.floor(value);
+    const rest = value - floor;
+    if (rest !== 0.5) return Math.round(value);
+    return floor % 2 === 0 ? floor : floor + 1;
+  }
+
+  /**
+   * One level's value on a curve.
+   * @param {number[]|object} curve The values level by level, or {a, g, x}: a × g^(L − 1) rounded, x the levels set apart.
+   * @param {number} level The level, from 1.
+   * @returns {number} The value.
+   */
+  function valueAt(curve, level) {
+    if (Array.isArray(curve)) return curve[level - 1];
+    if (curve.x && curve.x[level] != null) return curve.x[level];
+    return roundEven(curve.a * Math.pow(curve.g, level - 1));
+  }
+
+  /**
+   * Fills a bonus template's numbers for a level.
+   * @param {object} bonus {t, n}: t the text with \u0001 for each number, n one [a, c, decimals, grouped] per number.
+   * @param {number} level The level.
+   * @returns {string} The bonus text.
+   */
+  function fill(bonus, level) {
+    let i = 0;
+    return bonus.t.replace(/\u0001/g, () => {
+      const [a, c, decimals, grouped] = bonus.n[i++];
+      return fixed(a + c * level, decimals, grouped);
+    });
+  }
+
+  /**
+   * What a row gives at a level.
+   * @param {object} r A row of the page.
+   * @param {number} level The level, from 1.
+   * @param {number} index The level's place in the row's level list.
+   * @returns {string} The bonus text.
+   */
+  function bonusAt(r, level, index) {
+    const b = r.b;
+    if (level === 1) return r.f;
+    if (Array.isArray(b)) return b[index];
+    if (b.x) return factor(1 + (Math.pow(2, level / b.x) - 1));
+    return fill(b, level);
+  }
+
+  /**
+   * Prices an augment level the way AugmentPricing does: a fixed factor dearer a level, never under one coin.
+   * @param {object} cost {a, g}: the first price and the growth.
+   * @param {number} level The level bought, from 1.
+   * @returns {number[]} The price of that level and of every level up to it.
+   */
+  function augmentCosts(cost, level) {
+    const whole = v => (Math.abs(v) < 1e15 ? roundEven(v) : v);
+    const growth = Math.max(1, cost.g);
+    const each = whole(Math.max(1, cost.a * Math.pow(growth, level - 1)));
+    if (growth === 1) return [each, whole(Math.max(1, cost.a) * level)];
+    let floored = 0;
+    while (cost.a * Math.pow(growth, floored) < 1) floored++;
+    const ones = Math.min(level, floored);
+    const rest = level - ones;
+    const grown = rest > 0 ? cost.a * Math.pow(growth, ones) * ((Math.pow(growth, rest) - 1) / (growth - 1)) : 0;
+    return [each, whole(ones + grown)];
+  }
+
+  /**
+   * Builds a row's level table.
+   * @param {object} r A row of the page.
+   * @returns {Array[]} One row per level: research [level, bonus, cost, time, cost so far, time so far], others
+   *   [level, bonus, cost, cost so far].
+   */
+  function steps(r) {
+    if (r.lv) return r.lv;
+    const levels = r.at || Array.from({ length: r.l }, (_, i) => i + 1);
+    let cost = 0;
+    let time = 0;
+    return levels.map((level, index) => {
+      const bonus = bonusAt(r, level, index);
+      if (r.sys === "augments") {
+        const [each, total] = augmentCosts(r.c, level);
+        return [level, bonus, compact(each), compact(total)];
+      }
+      const each = valueAt(r.c, level);
+      cost += each;
+      if (r.sys !== "research") return [level, bonus, compact(each), compact(cost)];
+      const took = valueAt(r.d, level);
+      time += took;
+      return [level, bonus, compact(each), units(took), compact(cost), units(time)];
+    });
+  }
+
+  return { fixed, compact, units, valueAt, fill, steps };
+})();
+if (typeof module !== "undefined") module.exports = Levels;
+
+const DATA = {"byStatNote":"","rows":[
+{"sys":"research","n":"Game Speed","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":4,"o":0,"f":"×2 game speed","c1":"250","c1r":250,"t1":"10m","t1r":600,"m":"×5 game speed","ct":"277.75K","ctr":277750,"tt":"17d6h10m","ttr":1491000,"fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","250 × 10^(L − 1), rounded"],["Time of level L","Set level by level: 10m, 6h, 3d, 14d"]],"b":{"t":"×\u0001 game speed","n":[[1,1,0,false]]},"c":{"a":250,"g":10},"d":[600,21600,259200,1209600]},
+{"sys":"research","n":"Temporal Flux","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":100,"o":1,"f":"-0.25% research time","c1":"1000","c1r":1000,"t1":"1h","t1r":3600,"m":"-25% research time","ct":"414.09B","ctr":414089867607,"tt":"51d13h37m23s","ttr":4455443,"fx":[["Gives at level L","-0.25% research time × L"],["Price of level L","1000 × 1.2^(L − 1), rounded"],["Time of level L","1h × 1.04^(L − 1), rounded"]],"b":{"t":"-\u0001% research time","n":[[0,0.25,2,false]]},"c":{"a":1000,"g":1.2},"d":{"a":3600,"g":1.04}},
+{"sys":"research","n":"Echo Discount","g":"Core","s":"","sr":-1,"t":5,"w":60,"note":"Pack 7","l":20,"o":2,"f":"-2% rush price","c1":"30B","c1r":30000000000,"t1":"1d","t1r":86400,"m":"-40% rush price","ct":"34.57T","ctr":34566307619818,"tt":"57d6h35m59s","ttr":4948559,"fx":[["Gives at level L","-2% rush price × L"],["Price of level L","30B × 1.35^(L − 1), rounded"],["Time of level L","1d × 1.1^(L − 1), rounded"]],"b":{"t":"-\u0001% rush price","n":[[0,2,0,false]]},"c":{"a":30000000000,"g":1.35},"d":{"a":86400,"g":1.1}},
+{"sys":"research","n":"Research Queue","g":"Core","s":"","sr":-1,"t":5,"w":60,"note":"Pack 7","l":3,"o":3,"f":"+1 queue place per research slot","c1":"100B","c1r":100000000000,"t1":"7d","t1r":604800,"m":"+3 queue places per research slot","ct":"11.1T","ctr":11100000000000,"tt":"73d","ttr":6307200,"fx":[["Gives at level L","+1 queue place per research slot × L"],["Price of level L","100B × 10^(L − 1), rounded"],["Time of level L","Set level by level: 7d, 21d, 45d"]],"b":{"t":"+\u0001 queue places per research slot","n":[[0,1,0,false]]},"c":{"a":100000000000,"g":10},"d":[604800,1814400,3888000]},
+{"sys":"research","n":"Auto-Restart","g":"Core","s":"","sr":-1,"t":5,"w":400,"note":"Pack 8","l":15,"o":4,"f":"Starts a new run 15m after a death","c1":"20T","c1r":20000000000000,"t1":"1d9h","t1r":118800,"m":"Starts a new run 1m after a death","ct":"11.66Q","ctr":11659641856008820,"tt":"99d1h9m30s","ttr":8557770,"fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","20T × 1.45^(L − 1), rounded"],["Time of level L","1d9h × 1.2^(L − 1), rounded"]],"b":{"t":"Starts a new run \u0001m after a death","n":[[16,-1,0,false]]},"c":{"a":20000000000000,"g":1.45},"d":{"a":118800,"g":1.2}},
+{"sys":"research","n":"Auto-Buy Augments","g":"Core","s":"","sr":-1,"t":5,"w":60,"note":"Pack 7","l":1,"o":5,"f":"Buys chosen augments after each run","c1":"20B","c1r":20000000000,"t1":"7d","t1r":604800,"m":"Buys chosen augments after each run","ct":"20B","ctr":20000000000,"tt":"7d","ttr":604800,"fx":[["Gives at level L","Buys chosen augments after each run"],["Price of level L","20B"],["Time of level L","7d"]],"b":["Buys chosen augments after each run"],"c":[20000000000],"d":[604800]},
+{"sys":"research","n":"Auto-Overtones","g":"Core","s":"","sr":-1,"t":5,"w":60,"note":"Pack 7","l":1,"o":6,"f":"Spends Overtones on the cheapest augment level in a run","c1":"100B","c1r":100000000000,"t1":"10d","t1r":864000,"m":"Spends Overtones on the cheapest augment level in a run","ct":"100B","ctr":100000000000,"tt":"10d","ttr":864000,"fx":[["Gives at level L","Spends Overtones on the cheapest augment level in a run"],["Price of level L","100B"],["Time of level L","10d"]],"b":["Spends Overtones on the cheapest augment level in a run"],"c":[100000000000],"d":[864000]},
+{"sys":"research","n":"Overtone Locks","g":"Core","s":"","sr":-1,"t":5,"w":60,"note":"Needs Auto-Overtones","l":3,"o":7,"f":"+1 augment kept from Auto-Overtones per preset","c1":"50B","c1r":50000000000,"t1":"5d","t1r":432000,"m":"+3 augments kept from Auto-Overtones per preset","ct":"650B","ctr":650000000000,"tt":"23d18h","ttr":2052000,"fx":[["Gives at level L","+1 augment kept from Auto-Overtones per preset × L"],["Price of level L","50B × 3^(L − 1), rounded"],["Time of level L","5d × 1.5^(L − 1), rounded"]],"b":{"t":"+\u0001 augments kept from Auto-Overtones per preset","n":[[0,1,0,false]]},"c":{"a":50000000000,"g":3},"d":{"a":432000,"g":1.5}},
+{"sys":"research","n":"Presets","g":"Core","s":"","sr":-1,"t":5,"w":60,"note":"Pack 7","l":4,"o":8,"f":"2 loadout presets","c1":"100B","c1r":100000000000,"t1":"3d","t1r":259200,"m":"5 loadout presets","ct":"15.6T","ctr":15600000000000,"tt":"54d","ttr":4665600,"fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","100B × 5^(L − 1), rounded"],["Time of level L","Set level by level: 3d, 7d, 14d, 30d"]],"b":{"t":"\u0001 loadout presets","n":[[1,1,0,false]]},"c":{"a":100000000000,"g":5},"d":[259200,604800,1209600,2592000]},
+{"sys":"research","n":"Tower Concord","g":"Core","s":"","sr":-1,"t":4,"w":125,"note":"Pack 5","l":10,"o":9,"f":"10% of lost Tower Efficiency restored","c1":"100B","c1r":100000000000,"t1":"1d","t1r":86400,"m":"100% of lost Tower Efficiency restored","ct":"18.16T","ctr":18158527129600,"tt":"42d14h52m4s","ttr":3682324,"fx":[["Gives at level L","10% of lost Tower Efficiency restored × L"],["Price of level L","100B × 1.6^(L − 1), rounded"],["Time of level L","1d × 1.3^(L − 1), rounded"]],"b":{"t":"\u0001% of lost Tower Efficiency restored","n":[[0,10,0,false]]},"c":{"a":100000000000,"g":1.6},"d":{"a":86400,"g":1.3}},
+{"sys":"research","n":"Weapon Concord","g":"Core","s":"","sr":-1,"t":4,"w":125,"note":"Pack 5","l":10,"o":10,"f":"10% of lost Weapon Efficiency restored","c1":"100B","c1r":100000000000,"t1":"1d","t1r":86400,"m":"100% of lost Weapon Efficiency restored","ct":"18.16T","ctr":18158527129600,"tt":"42d14h52m4s","ttr":3682324,"fx":[["Gives at level L","10% of lost Weapon Efficiency restored × L"],["Price of level L","100B × 1.6^(L − 1), rounded"],["Time of level L","1d × 1.3^(L − 1), rounded"]],"b":{"t":"\u0001% of lost Weapon Efficiency restored","n":[[0,10,0,false]]},"c":{"a":100000000000,"g":1.6},"d":{"a":86400,"g":1.3}},
+{"sys":"research","n":"Drone Concord","g":"Core","s":"","sr":-1,"t":9,"w":600,"note":"Pack 14","l":10,"o":11,"f":"10% of lost Drone Efficiency restored","c1":"20aa","c1r":20000000000000000000,"t1":"1d","t1r":86400,"m":"100% of lost Drone Efficiency restored","ct":"406.07aa","ctr":406074364761054500000,"tt":"42d14h52m4s","ttr":3682324,"fx":[["Gives at level L","10% of lost Drone Efficiency restored × L"],["Price of level L","20aa × 1.15^(L − 1), rounded"],["Time of level L","1d × 1.3^(L − 1), rounded"]],"b":{"t":"\u0001% of lost Drone Efficiency restored","n":[[0,10,0,false]]},"c":{"a":20000000000000000000,"g":1.15},"d":{"a":86400,"g":1.3}},
+{"sys":"research","n":"Quest Swaps","g":"Core","s":"","sr":-1,"t":2,"w":150,"note":"Pack 2","l":3,"o":12,"f":"+1 quest swap a day","c1":"3000","c1r":3000,"t1":"1d","t1r":86400,"m":"+3 quest swaps a day","ct":"63K","ctr":63000,"tt":"21d","ttr":1814400,"fx":[["Gives at level L","+1 quest swap a day × L"],["Price of level L","3000 × 4^(L − 1), rounded"],["Time of level L","1d × 4^(L − 1), rounded"]],"b":{"t":"+\u0001 quest swaps a day","n":[[0,1,0,false]]},"c":{"a":3000,"g":4},"d":{"a":86400,"g":4}},
+{"sys":"research","n":"Daily Contracts","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":4,"o":13,"f":"+2 daily quests","c1":"5000","c1r":5000,"t1":"12h","t1r":43200,"m":"+8 daily quests","ct":"42.11M","ctr":42105000,"tt":"12d16h30m","ttr":1096200,"fx":[["Gives at level L","+2 daily quests × L"],["Price of level L","5000 × 20^(L − 1), rounded"],["Time of level L","12h × 2.5^(L − 1), rounded"]],"b":{"t":"+\u0001 daily quests","n":[[0,2,0,false]]},"c":{"a":5000,"g":20},"d":{"a":43200,"g":2.5}},
+{"sys":"research","n":"Weekly Contracts","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":3,"o":14,"f":"+2 weekly quests","c1":"20K","c1r":20000,"t1":"2d","t1r":172800,"m":"+6 weekly quests","ct":"13.02M","ctr":13020000,"tt":"26d","ttr":2246400,"fx":[["Gives at level L","+2 weekly quests × L"],["Price of level L","20K × 25^(L − 1), rounded"],["Time of level L","2d × 3^(L − 1), rounded"]],"b":{"t":"+\u0001 weekly quests","n":[[0,2,0,false]]},"c":{"a":20000,"g":25},"d":{"a":172800,"g":3}},
+{"sys":"research","n":"Quest Rewards","g":"Core","s":"Quest Rewards","sr":36,"t":5,"w":400,"note":"Pack 8","l":11,"o":15,"f":"×1.1 Quest Rewards","c1":"10T","c1r":10000000000000,"t1":"1d","t1r":86400,"m":"×2.1 Quest Rewards","ct":"4.88Q","ctr":4881699472518999,"tt":"74d16h43m16s","ttr":6453796,"fx":[["Gives at level L","+10% Quest Rewards × L"],["Price of level L","10T × 1.7^(L − 1), rounded"],["Time of level L","1d × 1.35^(L − 1), rounded"]],"b":{"t":"×\u0001 Quest Rewards","n":[[1,0.1,1,false]]},"c":{"a":10000000000000,"g":1.7},"d":{"a":86400,"g":1.35}},
+{"sys":"research","n":"Momentum","g":"Core","s":"","sr":-1,"t":2,"w":150,"note":"Pack 2","l":10,"o":16,"f":"1.5% chance to skip a wave","c1":"100M","c1r":100000000,"t1":"1d20h","t1r":158400,"m":"15% chance to skip a wave","ct":"2.95T","ctr":2952400000000,"tt":"100d1h58m2s","ttr":8647082,"fx":[["Gives at level L","1.5% chance to skip a wave × L"],["Price of level L","100M × 3^(L − 1), rounded"],["Time of level L","1d20h × 1.35^(L − 1), rounded"]],"b":{"t":"\u0001% chance to skip a wave","n":[[0,1.5,1,false]]},"c":{"a":100000000,"g":3},"d":{"a":158400,"g":1.35}},
+{"sys":"research","n":"Leap","g":"Core","s":"","sr":-1,"t":5,"w":900,"note":"Pack 9","l":10,"o":17,"f":"Waves leap to every 10th, up to wave 50","c1":"50Q","c1r":50000000000000000,"t1":"12h30m","t1r":45000,"m":"Waves leap to every 10th, up to wave 500","ct":"2.6aa","ctr":2597920458619124000,"tt":"99d1h27m6s","ttr":8558826,"fx":[["Gives at level L","Waves leap to every 10th, up to wave 50 × L"],["Price of level L","50Q × 1.34^(L − 1), rounded"],["Time of level L","12h30m × 1.61^(L − 1), rounded"]],"b":{"t":"Waves leap to every \u0001th, up to wave \u0001","n":[[10,0,0,false],[0,50,0,false]]},"c":{"a":50000000000000000,"g":1.34},"d":{"a":45000,"g":1.61}},
+{"sys":"research","n":"Spawn Surge","g":"Core","s":"","sr":-1,"t":5,"w":900,"note":"Pack 9","l":50,"o":18,"f":"-20 waves to the fastest spawn rate","c1":"20Q","c1r":20000000000000000,"t1":"5h12m","t1r":18720,"m":"-1,000 waves to the fastest spawn rate","ct":"94.43ab","ctr":9.44273551181159e+22,"tt":"62d21h44m52s","ttr":5435092,"fx":[["Gives at level L","-20 waves to the fastest spawn rate × L"],["Price of level L","20Q × 1.33^(L − 1), rounded"],["Time of level L","5h12m × 1.06^(L − 1), rounded"]],"b":{"t":"-\u0001 waves to the fastest spawn rate","n":[[0,20,0,true]]},"c":{"a":20000000000000000,"g":1.33},"d":{"a":18720,"g":1.06}},
+{"sys":"research","n":"Elite Magnet","g":"Core","s":"","sr":-1,"t":5,"w":900,"note":"Pack 9","l":20,"o":19,"f":"+5% elite spawns","c1":"100T","c1r":100000000000000,"t1":"18h","t1r":64800,"m":"+100% elite spawns","ct":"115.22Q","ctr":115221025399388580,"tt":"42d22h57m2s","ttr":3711422,"fx":[["Gives at level L","+5% elite spawns × L"],["Price of level L","100T × 1.35^(L − 1), rounded"],["Time of level L","18h × 1.1^(L − 1), rounded"]],"b":{"t":"+\u0001% elite spawns","n":[[0,5,0,false]]},"c":{"a":100000000000000,"g":1.35},"d":{"a":64800,"g":1.1}},
+{"sys":"research","n":"Target Priority","g":"Core","s":"","sr":-1,"t":1,"w":90,"note":"Pack 1","l":10,"o":20,"f":"+1 priority target","c1":"3000","c1r":3000,"t1":"40m","t1r":2400,"m":"+10 priority targets","ct":"19.07M","ctr":19071488,"tt":"3d3h33m12s","ttr":271992,"fx":[["Gives at level L","+1 priority target × L"],["Price of level L","3000 × 2.5^(L − 1), rounded"],["Time of level L","40m × 1.5^(L − 1), rounded"]],"b":{"t":"+\u0001 priority targets","n":[[0,1,0,false]]},"c":{"a":3000,"g":2.5},"d":{"a":2400,"g":1.5}},
+{"sys":"research","n":"Kill Sight","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":1,"o":21,"f":"Smarter, more efficient projectiles","c1":"1500","c1r":1500,"t1":"40m","t1r":2400,"m":"Smarter, more efficient projectiles","ct":"1500","ctr":1500,"tt":"40m","ttr":2400,"fx":[["Gives at level L","Smarter, more efficient projectiles"],["Price of level L","1500"],["Time of level L","40m"]],"b":["Smarter, more efficient projectiles"],"c":[1500],"d":[2400]},
+{"sys":"research","n":"Fresh Targets","g":"Core","s":"","sr":-1,"t":1,"w":90,"note":"Pack 1","l":1,"o":22,"f":"Weapons seek enemies their bounty mark, debuff or damage over time is not on, then refresh it before it runs out","c1":"20K","c1r":20000,"t1":"12h","t1r":43200,"m":"Weapons seek enemies their bounty mark, debuff or damage over time is not on, then refresh it before it runs out","ct":"20K","ctr":20000,"tt":"12h","ttr":43200,"fx":[["Gives at level L","Weapons seek enemies their bounty mark, debuff or damage over time is not on, then refresh it before it runs out"],["Price of level L","20K"],["Time of level L","12h"]],"b":["Weapons seek enemies their bounty mark, debuff or damage over time is not on, then refresh it before it runs out"],"c":[20000],"d":[43200]},
+{"sys":"research","n":"Damage Throttle","g":"Core","s":"","sr":-1,"t":1,"w":90,"note":"Pack 1","l":1,"o":23,"f":"Cap weapon hits from the HUD","c1":"5000","c1r":5000,"t1":"12h","t1r":43200,"m":"Cap weapon hits from the HUD","ct":"5000","ctr":5000,"tt":"12h","ttr":43200,"fx":[["Gives at level L","Cap weapon hits from the HUD"],["Price of level L","5000"],["Time of level L","12h"]],"b":["Cap weapon hits from the HUD"],"c":[5000],"d":[43200]},
+{"sys":"research","n":"Idle Relay","g":"Core","s":"","sr":-1,"t":1,"w":90,"note":"Pack 1","l":1,"o":24,"f":"25% of your coin rate while away","c1":"10K","c1r":10000,"t1":"3h","t1r":10800,"m":"25% of your coin rate while away","ct":"10K","ctr":10000,"tt":"3h","ttr":10800,"fx":[["Gives at level L","25% of your coin rate while away"],["Price of level L","10K"],["Time of level L","3h"]],"b":["25% of your coin rate while away"],"c":[10000],"d":[10800]},
+{"sys":"research","n":"Relay Capacity","g":"Core","s":"","sr":-1,"t":1,"w":90,"note":"Needs Idle Relay","l":11,"o":25,"f":"+2h time away paid","c1":"25K","c1r":25000,"t1":"4h","t1r":14400,"m":"+22h time away paid","ct":"121.71M","ctr":121712146,"tt":"12d10h47m13s","ttr":1075633,"fx":[["Gives at level L","+2h time away paid × L"],["Price of level L","25K × 2.2^(L − 1), rounded"],["Time of level L","4h × 1.35^(L − 1), rounded"]],"b":{"t":"+\u0001h time away paid","n":[[0,2,0,false]]},"c":{"a":25000,"g":2.2},"d":{"a":14400,"g":1.35}},
+{"sys":"research","n":"Relay Yield","g":"Core","s":"","sr":-1,"t":1,"w":90,"note":"Needs Idle Relay","l":15,"o":26,"f":"+5% offline earnings","c1":"50K","c1r":50000,"t1":"6h","t1r":21600,"m":"+75% offline earnings","ct":"1.64B","ctr":1638350000,"tt":"27d10h7m16s","ttr":2369236,"fx":[["Gives at level L","+5% offline earnings × L"],["Price of level L","50K × 2^(L − 1), rounded"],["Time of level L","6h × 1.25^(L − 1), rounded"]],"b":{"t":"+\u0001% offline earnings","n":[[0,5,0,false]]},"c":{"a":50000,"g":2},"d":{"a":21600,"g":1.25}},
+{"sys":"research","n":"Signal Tuning","g":"Core","s":"","sr":-1,"t":5,"w":400,"note":"Pack 8","l":5,"o":27,"f":"-6% Signal Cache cooldown","c1":"10T","c1r":10000000000000,"t1":"5d","t1r":432000,"m":"-30% Signal Cache cooldown","ct":"1.21Q","ctr":1210000000000000,"tt":"79d1h9m7s","ttr":6829747,"fx":[["Gives at level L","-6% Signal Cache cooldown × L"],["Price of level L","10T × 3^(L − 1), rounded"],["Time of level L","5d × 1.6^(L − 1), rounded"]],"b":{"t":"-\u0001% Signal Cache cooldown","n":[[0,6,0,false]]},"c":{"a":10000000000000,"g":3},"d":{"a":432000,"g":1.6}},
+{"sys":"research","n":"Signal Cache Echoes","g":"Core","s":"Signal Cache Echoes","sr":37,"t":5,"w":400,"note":"Pack 8","l":5,"o":28,"f":"+1 Echo per Signal Cache claim","c1":"10T","c1r":10000000000000,"t1":"2d","t1r":172800,"m":"+5 Echoes per Signal Cache claim","ct":"1.21Q","ctr":1210000000000000,"tt":"31d14h51m39s","ttr":2731899,"fx":[["Gives at level L","+1 Echo per Signal Cache claim × L"],["Price of level L","10T × 3^(L − 1), rounded"],["Time of level L","2d × 1.6^(L − 1), rounded"]],"b":{"t":"+\u0001 Echoes per Signal Cache claim","n":[[0,1,0,false]]},"c":{"a":10000000000000,"g":3},"d":{"a":172800,"g":1.6}},
+{"sys":"research","n":"Blessings","g":"Blessings","s":"","sr":-1,"t":1,"w":10,"note":"With the talent tree","l":1,"o":29,"f":"Opens blessings","c1":"2000","c1r":2000,"t1":"1h","t1r":3600,"m":"Opens blessings","ct":"2000","ctr":2000,"tt":"1h","ttr":3600,"fx":[["Gives at level L","Opens blessings"],["Price of level L","2000"],["Time of level L","1h"]],"b":["Opens blessings"],"c":[2000],"d":[3600]},
+{"sys":"research","n":"Auto-Pick","g":"Blessings","s":"","sr":-1,"t":2,"w":150,"note":"Pack 2 · Needs Blessings","l":1,"o":30,"f":"Picks blessings for you","c1":"20K","c1r":20000,"t1":"1d","t1r":86400,"m":"Picks blessings for you","ct":"20K","ctr":20000,"tt":"1d","ttr":86400,"fx":[["Gives at level L","Picks blessings for you"],["Price of level L","20K"],["Time of level L","1d"]],"b":["Picks blessings for you"],"c":[20000],"d":[86400]},
+{"sys":"research","n":"Blessing Priority","g":"Blessings","s":"","sr":-1,"t":2,"w":150,"note":"Needs Auto-Pick","l":18,"o":31,"f":"+1 blessing priority slot","c1":"5000","c1r":5000,"t1":"1h","t1r":3600,"m":"+18 blessing priority slots","ct":"1.31B","ctr":1310715000,"tt":"15d11h31m5s","ttr":1337465,"fx":[["Gives at level L","+1 blessing priority slot × L"],["Price of level L","5000 × 2^(L − 1), rounded"],["Time of level L","1h × 1.3^(L − 1), rounded"]],"b":{"t":"+\u0001 blessing priority slots","n":[[0,1,0,false]]},"c":{"a":5000,"g":2},"d":{"a":3600,"g":1.3}},
+{"sys":"research","n":"Blessing Ban","g":"Blessings","s":"","sr":-1,"t":1,"w":10,"note":"Needs Blessings","l":10,"o":32,"f":"+1 blessing ban","c1":"100K","c1r":100000,"t1":"12h","t1r":43200,"m":"+10 blessing bans","ct":"635.72M","ctr":635716211,"tt":"21d7h26m3s","ttr":1841163,"fx":[["Gives at level L","+1 blessing ban × L"],["Price of level L","100K × 2.5^(L − 1), rounded"],["Time of level L","12h × 1.3^(L − 1), rounded"]],"b":{"t":"+\u0001 blessing bans","n":[[0,1,0,false]]},"c":{"a":100000,"g":2.5},"d":{"a":43200,"g":1.3}},
+{"sys":"research","n":"Reroll Charm","g":"Blessings","s":"","sr":-1,"t":2,"w":150,"note":"Pack 2 · Needs Blessings","l":3,"o":33,"f":"+1 blessing reroll a run","c1":"25K","c1r":25000,"t1":"1d","t1r":86400,"m":"+3 blessing rerolls a run","ct":"2.78M","ctr":2775000,"tt":"17d","ttr":1468800,"fx":[["Gives at level L","+1 blessing reroll a run × L"],["Price of level L","25K × 10^(L − 1), rounded"],["Time of level L","Set level by level: 1d, 4d, 12d"]],"b":{"t":"+\u0001 blessing rerolls a run","n":[[0,1,0,false]]},"c":{"a":25000,"g":10},"d":[86400,345600,1036800]},
+{"sys":"research","n":"Blessing Tempo","g":"Blessings","s":"","sr":-1,"t":1,"w":10,"note":"Needs Blessings","l":60,"o":34,"f":"-1 wave between blessings","c1":"2000","c1r":2000,"t1":"1h","t1r":3600,"m":"-60 waves between blessings","ct":"228.38M","ctr":228379336,"tt":"33d21h31m12s","ttr":2928672,"fx":[["Gives at level L","-1 wave between blessings × L"],["Price of level L","2000 × 1.18^(L − 1), rounded"],["Time of level L","1h × 1.07^(L − 1), rounded"]],"b":{"t":"-\u0001 waves between blessings","n":[[0,1,0,false]]},"c":{"a":2000,"g":1.18},"d":{"a":3600,"g":1.07}},
+{"sys":"research","n":"Fortune's Favor","g":"Blessings","s":"","sr":-1,"t":2,"w":150,"note":"Pack 2 · Needs Blessings","l":5,"o":35,"f":"+20% Rare blessing odds","c1":"50K","c1r":50000,"t1":"2d","t1r":172800,"m":"+100% Rare blessing odds","ct":"17.05M","ctr":17050000,"tt":"62d","ttr":5356800,"fx":[["Gives at level L","+20% Rare blessing odds × L"],["Price of level L","50K × 4^(L − 1), rounded"],["Time of level L","2d × 2^(L − 1), rounded"]],"b":{"t":"+\u0001% Rare blessing odds","n":[[0,20,0,false]]},"c":{"a":50000,"g":4},"d":{"a":172800,"g":2}},
+{"sys":"research","n":"Blessed Start","g":"Blessings","s":"","sr":-1,"t":2,"w":150,"note":"Pack 2 · Needs Blessings","l":3,"o":36,"f":"+1 blessing offer at the start of every run","c1":"2M","c1r":2000000,"t1":"3d","t1r":259200,"m":"+3 blessing offers at the start of every run","ct":"42M","ctr":42000000,"tt":"14d6h","ttr":1231200,"fx":[["Gives at level L","+1 blessing offer at the start of every run × L"],["Price of level L","2M × 4^(L − 1), rounded"],["Time of level L","3d × 1.5^(L − 1), rounded"]],"b":{"t":"+\u0001 blessing offers at the start of every run","n":[[0,1,0,false]]},"c":{"a":2000000,"g":4},"d":{"a":259200,"g":1.5}},
+{"sys":"research","n":"Max Health","g":"Defense","s":"Max Health","sr":0,"t":-1,"w":0,"note":"","l":100,"o":37,"f":"×1.05 Max Health","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×6 Max Health","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+5% Max Health × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Max Health","n":[[1,0.05,2,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Health Regen","g":"Defense","s":"Health Regen","sr":1,"t":-1,"w":0,"note":"","l":100,"o":38,"f":"×1.05 Health Regen","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×6 Health Regen","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+5% Health Regen × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Health Regen","n":[[1,0.05,2,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Deflection","g":"Defense","s":"Deflection","sr":2,"t":-1,"w":0,"note":"","l":100,"o":39,"f":"+0.25% Deflection","c1":"500","c1r":500,"t1":"10m","t1r":600,"m":"+25% Deflection","ct":"207.04B","ctr":207044933805,"tt":"100d18h41m7s","ttr":8707267,"fx":[["Gives at level L","+0.25% Deflection × L"],["Price of level L","500 × 1.2^(L − 1), rounded"],["Time of level L","10m × 1.072^(L − 1), rounded"]],"b":{"t":"+\u0001% Deflection","n":[[0,0.25,2,false]]},"c":{"a":500,"g":1.2},"d":{"a":600,"g":1.072}},
+{"sys":"research","n":"Block","g":"Defense","s":"Block","sr":3,"t":-1,"w":0,"note":"","l":15,"o":40,"f":"+1 (+0.99%)","c1":"1225","c1r":1225,"t1":"1h","t1r":3600,"m":"+15 (+13.04%)","ct":"77.05M","ctr":77053310,"tt":"42d17h15m58s","ttr":3690958,"fx":[["Gives at level L","+1 (+0.99%) × L"],["Price of level L","1225 × 2.1025^(L − 1), rounded"],["Time of level L","1h × 1.52^(L − 1), rounded"]],"b":["+1 (+0.99%)","+2 (+1.96%)","+3 (+2.91%)","+4 (+3.84%)","+5 (+4.76%)","+6 (+5.66%)","+7 (+6.54%)","+8 (+7.4%)","+9 (+8.25%)","+10 (+9.09%)","+11 (+9.9%)","+12 (+10.71%)","+13 (+11.5%)","+14 (+12.28%)","+15 (+13.04%)"],"c":{"a":1225,"g":2.1025},"d":{"a":3600,"g":1.52}},
+{"sys":"research","n":"Resistance","g":"Defense","s":"Resistance","sr":4,"t":-1,"w":0,"note":"","l":30,"o":41,"f":"+1 (+0.99%)","c1":"1225","c1r":1225,"t1":"1h","t1r":3600,"m":"+30 (+23.07%)","ct":"5.34T","ctr":5343645320968,"tt":"41d22h20m21s","ttr":3622821,"fx":[["Gives at level L","+1 (+0.99%) × L"],["Price of level L","1225 × 2.1025^(L − 1), rounded"],["Time of level L","1h × 1.192^(L − 1), rounded"]],"b":["+1 (+0.99%)","+2 (+1.96%)","+3 (+2.91%)","+4 (+3.84%)","+5 (+4.76%)","+6 (+5.66%)","+7 (+6.54%)","+8 (+7.4%)","+9 (+8.25%)","+10 (+9.09%)","+11 (+9.9%)","+12 (+10.71%)","+13 (+11.5%)","+14 (+12.28%)","+15 (+13.04%)","+16 (+13.79%)","+17 (+14.52%)","+18 (+15.25%)","+19 (+15.96%)","+20 (+16.66%)","+21 (+17.35%)","+22 (+18.03%)","+23 (+18.69%)","+24 (+19.35%)","+25 (+20%)","+26 (+20.63%)","+27 (+21.25%)","+28 (+21.87%)","+29 (+22.48%)","+30 (+23.07%)"],"c":{"a":1225,"g":2.1025},"d":{"a":3600,"g":1.192}},
+{"sys":"research","n":"Last Stand","g":"Defense","s":"","sr":-1,"t":6,"w":250,"note":"Pack 10","l":3,"o":42,"f":"×2 regeneration below 25% health","c1":"200T","c1r":200000000000000,"t1":"7d","t1r":604800,"m":"×2 regeneration below 75% health","ct":"6.2Q","ctr":6200000000000000,"tt":"72d","ttr":6220800,"fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","200T × 5^(L − 1), rounded"],["Time of level L","Set level by level: 7d, 20d, 45d"]],"b":{"t":"×\u0001 regeneration below \u0001% health","n":[[2,0,0,false],[0,25,0,false]]},"c":{"a":200000000000000,"g":5},"d":[604800,1728000,3888000]},
+{"sys":"research","n":"Second Breath","g":"Defense","s":"","sr":-1,"t":6,"w":250,"note":"Pack 10","l":2,"o":43,"f":"+1 Second Wind revive a run","c1":"300T","c1r":300000000000000,"t1":"14d","t1r":1209600,"m":"+2 Second Wind revives a run","ct":"3.3Q","ctr":3300000000000000,"tt":"42d","ttr":3628800,"fx":[["Gives at level L","+1 Second Wind revive a run × L"],["Price of level L","300T × 10^(L − 1), rounded"],["Time of level L","14d × 2^(L − 1), rounded"]],"b":["+1 Second Wind revive a run","+2 Second Wind revives a run"],"c":[300000000000000,3000000000000000],"d":[1209600,2419200]},
+{"sys":"research","n":"Insulation","g":"Defense","s":"","sr":-1,"t":6,"w":250,"note":"Pack 10","l":5,"o":44,"f":"+13.33 (+11.76%) against debuffs on the defender","c1":"100T","c1r":100000000000000,"t1":"3d","t1r":259200,"m":"+66.65 (+39.99%) against debuffs on the defender","ct":"12.1Q","ctr":12100000000000000,"tt":"27d3h6m11s","ttr":2343971,"fx":[["Gives at level L","+13.33 (+11.76%) against debuffs on the defender × L"],["Price of level L","100T × 3^(L − 1), rounded"],["Time of level L","3d × 1.3^(L − 1), rounded"]],"b":["+13.33 (+11.76%) against debuffs on the defender","+26.66 (+21.04%) against debuffs on the defender","+39.99 (+28.56%) against debuffs on the defender","+53.32 (+34.77%) against debuffs on the defender","+66.65 (+39.99%) against debuffs on the defender"],"c":{"a":100000000000000,"g":3},"d":{"a":259200,"g":1.3}},
+{"sys":"research","n":"Debuff Ward","g":"Defense","s":"","sr":-1,"t":6,"w":250,"note":"Pack 10","l":5,"o":45,"f":"-10% debuff duration on the defender","c1":"100T","c1r":100000000000000,"t1":"3d","t1r":259200,"m":"-50% debuff duration on the defender","ct":"12.1Q","ctr":12100000000000000,"tt":"27d3h6m11s","ttr":2343971,"fx":[["Gives at level L","-10% debuff duration on the defender × L"],["Price of level L","100T × 3^(L − 1), rounded"],["Time of level L","3d × 1.3^(L − 1), rounded"]],"b":{"t":"-\u0001% debuff duration on the defender","n":[[0,10,0,false]]},"c":{"a":100000000000000,"g":3},"d":{"a":259200,"g":1.3}},
+{"sys":"research","n":"Damage","g":"Offense","s":"Damage","sr":5,"t":-1,"w":0,"note":"","l":100,"o":46,"f":"×1.05 Damage","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×6 Damage","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+5% Damage × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Damage","n":[[1,0.05,2,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Attack Speed","g":"Offense","s":"Attack Speed","sr":6,"t":-1,"w":0,"note":"","l":100,"o":47,"f":"×1.005 Attack Speed","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×1.5 Attack Speed","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+0.5% Attack Speed × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Attack Speed","n":[[1,0.005,3,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Projectile Speed","g":"Offense","s":"Projectile Speed","sr":7,"t":-1,"w":0,"note":"","l":100,"o":48,"f":"×1.005 Projectile Speed","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×1.5 Projectile Speed","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+0.5% Projectile Speed × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Projectile Speed","n":[[1,0.005,3,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Range","g":"Offense","s":"Range","sr":8,"t":-1,"w":0,"note":"","l":100,"o":49,"f":"×1.005 Range","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×1.5 Range","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+0.5% Range × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Range","n":[[1,0.005,3,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"DoT Damage","g":"Offense","s":"DoT Damage","sr":9,"t":3,"w":10,"note":"Pack 3","l":100,"o":50,"f":"×1.05 DoT Damage","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×6 DoT Damage","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+5% DoT Damage × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 DoT Damage","n":[[1,0.05,2,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"DoT Duration","g":"Offense","s":"DoT Duration","sr":10,"t":3,"w":10,"note":"Pack 3","l":20,"o":51,"f":"×1.01 DoT Duration","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 DoT Duration","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% DoT Duration × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 DoT Duration","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Poise","g":"Offense","s":"","sr":-1,"t":6,"w":450,"note":"Pack 11","l":3,"o":52,"f":"+50% damage at full health","c1":"1Q","c1r":1000000000000000,"t1":"10d","t1r":864000,"m":"+50% damage above 50% health","ct":"31Q","ctr":31000000000000000,"tt":"95d","ttr":8208000,"fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","1Q × 5^(L − 1), rounded"],["Time of level L","Set level by level: 10d, 25d, 60d"]],"b":{"t":"+\u0001% damage above \u0001% health","n":[[50,0,0,false],[125,-25,0,false]]},"c":{"a":1000000000000000,"g":5},"d":[864000,2160000,5184000]},
+{"sys":"research","n":"Giant Slayer","g":"Offense","s":"","sr":-1,"t":6,"w":450,"note":"Pack 11","l":10,"o":53,"f":"+5% weapon damage to bosses","c1":"1Q","c1r":1000000000000000,"t1":"2d","t1r":172800,"m":"+50% weapon damage to bosses","ct":"181.59Q","ctr":181585271296000060,"tt":"85d5h44m9s","ttr":7364649,"fx":[["Gives at level L","+5% weapon damage to bosses × L"],["Price of level L","1Q × 1.6^(L − 1), rounded"],["Time of level L","2d × 1.3^(L − 1), rounded"]],"b":{"t":"+\u0001% weapon damage to bosses","n":[[0,5,0,false]]},"c":{"a":1000000000000000,"g":1.6},"d":{"a":172800,"g":1.3}},
+{"sys":"research","n":"Brood Breaker","g":"Offense","s":"","sr":-1,"t":6,"w":450,"note":"Pack 11","l":5,"o":54,"f":"-10% health on summoned enemies","c1":"1Q","c1r":1000000000000000,"t1":"2d","t1r":172800,"m":"-50% health on summoned enemies","ct":"15.81Q","ctr":15809600000000000,"tt":"18d2h4m8s","ttr":1562648,"fx":[["Gives at level L","-10% health on summoned enemies × L"],["Price of level L","1Q × 1.6^(L − 1), rounded"],["Time of level L","2d × 1.3^(L − 1), rounded"]],"b":{"t":"-\u0001% health on summoned enemies","n":[[0,10,0,false]]},"c":{"a":1000000000000000,"g":1.6},"d":{"a":172800,"g":1.3}},
+{"sys":"research","n":"Bounce Range","g":"Offense","s":"Bounce Range","sr":11,"t":4,"w":400,"note":"Pack 6","l":20,"o":55,"f":"×1.01 Bounce Range","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Bounce Range","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Bounce Range × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Bounce Range","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Hit Width","g":"Offense","s":"Hit Width","sr":12,"t":4,"w":400,"note":"Pack 6","l":20,"o":56,"f":"×1.01 Hit Width","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Hit Width","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Hit Width × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Hit Width","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Cone Width","g":"Offense","s":"Cone Width","sr":13,"t":4,"w":400,"note":"Pack 6","l":20,"o":57,"f":"×1.01 Cone Width","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Cone Width","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Cone Width × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Cone Width","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Blast Radius","g":"Offense","s":"Blast Radius","sr":14,"t":4,"w":400,"note":"Pack 6","l":20,"o":58,"f":"×1.01 Blast Radius","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Blast Radius","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Blast Radius × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Blast Radius","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Drone Speed","g":"Drones","s":"Drone Speed","sr":15,"t":10,"w":800,"note":"Pack 15","l":5,"o":59,"f":"×1.04 Drone Speed","c1":"100aa","c1r":100000000000000000000,"t1":"2d","t1r":172800,"m":"×1.2 Drone Speed","ct":"1.09ab","ctr":1.09456e+21,"tt":"18d2h4m8s","ttr":1562648,"fx":[["Gives at level L","+4% Drone Speed × L"],["Price of level L","100aa × 1.4^(L − 1), rounded"],["Time of level L","2d × 1.3^(L − 1), rounded"]],"b":{"t":"×\u0001 Drone Speed","n":[[1,0.04,2,false]]},"c":{"a":100000000000000000000,"g":1.4},"d":{"a":172800,"g":1.3}},
+{"sys":"research","n":"Drone Orbit","g":"Drones","s":"Drone Orbit","sr":16,"t":7,"w":500,"note":"Pack 12","l":10,"o":60,"f":"×1.03 Drone Orbit","c1":"30Q","c1r":30000000000000000,"t1":"3d","t1r":259200,"m":"×1.3 Drone Orbit","ct":"30.69aa","ctr":30690000000000000000,"tt":"127d20h36m13s","ttr":11046973,"fx":[["Gives at level L","+3% Drone Orbit × L"],["Price of level L","30Q × 2^(L − 1), rounded"],["Time of level L","3d × 1.3^(L − 1), rounded"]],"b":{"t":"×\u0001 Drone Orbit","n":[[1,0.03,2,false]]},"c":{"a":30000000000000000,"g":2},"d":{"a":259200,"g":1.3}},
+{"sys":"research","n":"Drone Cooldown","g":"Drones","s":"Drone Cooldown","sr":17,"t":9,"w":600,"note":"Pack 14","l":10,"o":61,"f":"×0.975 Drone Cooldown","c1":"20aa","c1r":20000000000000000000,"t1":"4d","t1r":345600,"m":"×0.75 Drone Cooldown","ct":"1.4ab","ctr":1.3962732748799995e+21,"tt":"170d11h28m18s","ttr":14729298,"fx":[["Gives at level L","-2.5% Drone Cooldown × L"],["Price of level L","20aa × 1.4^(L − 1), rounded"],["Time of level L","4d × 1.3^(L − 1), rounded"]],"b":{"t":"×\u0001 Drone Cooldown","n":[[1,-0.025,3,false]]},"c":{"a":20000000000000000000,"g":1.4},"d":{"a":345600,"g":1.3}},
+{"sys":"research","n":"Phoenix Recharge","g":"Drones","s":"Phoenix Recharge","sr":18,"t":10,"w":800,"note":"Pack 15","l":10,"o":62,"f":"+5 (-4.76%) Phoenix Recharge Rating","c1":"100aa","c1r":100000000000000000000,"t1":"4d","t1r":345600,"m":"+50 (-33.33%) Phoenix Recharge Rating","ct":"4.26ab","ctr":4.261949728300001e+21,"tt":"170d11h28m18s","ttr":14729298,"fx":[["Gives at level L","+5 (-4.76%) Phoenix Recharge Rating × L"],["Price of level L","100aa × 1.3^(L − 1), rounded"],["Time of level L","4d × 1.3^(L − 1), rounded"]],"b":["+5 (-4.76%) Phoenix Recharge Rating","+10 (-9.09%) Phoenix Recharge Rating","+15 (-13.04%) Phoenix Recharge Rating","+20 (-16.66%) Phoenix Recharge Rating","+25 (-20%) Phoenix Recharge Rating","+30 (-23.07%) Phoenix Recharge Rating","+35 (-25.92%) Phoenix Recharge Rating","+40 (-28.57%) Phoenix Recharge Rating","+45 (-31.03%) Phoenix Recharge Rating","+50 (-33.33%) Phoenix Recharge Rating"],"c":{"a":100000000000000000000,"g":1.3},"d":{"a":345600,"g":1.3}},
+{"sys":"research","n":"Revival Order","g":"Drones","s":"","sr":-1,"t":10,"w":800,"note":"Pack 15","l":1,"o":63,"f":"Choose, from the run menu, the order your revives answer a killing blow","c1":"100aa","c1r":100000000000000000000,"t1":"7d","t1r":604800,"m":"Choose, from the run menu, the order your revives answer a killing blow","ct":"100aa","ctr":100000000000000000000,"tt":"7d","ttr":604800,"fx":[["Gives at level L","Choose, from the run menu, the order your revives answer a killing blow"],["Price of level L","100aa"],["Time of level L","7d"]],"b":["Choose, from the run menu, the order your revives answer a killing blow"],"c":[100000000000000000000],"d":[604800]},
+{"sys":"research","n":"Prospector Fleet","g":"Drone Fleets","s":"","sr":-1,"t":7,"w":500,"note":"Pack 12","l":1,"o":64,"f":"+1 Prospector Drone","c1":"50Q","c1r":50000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Prospector Drone","ct":"50Q","ctr":50000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Prospector Drone"],["Price of level L","50Q"],["Time of level L","30d"]],"b":["+1 Prospector Drone"],"c":[50000000000000000],"d":[2592000]},
+{"sys":"research","n":"Salvage Fleet","g":"Drone Fleets","s":"","sr":-1,"t":10,"w":800,"note":"Pack 15","l":1,"o":65,"f":"+1 Salvage Drone","c1":"300aa","c1r":300000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Salvage Drone","ct":"300aa","ctr":300000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Salvage Drone"],["Price of level L","300aa"],["Time of level L","30d"]],"b":["+1 Salvage Drone"],"c":[300000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Strike Fleet","g":"Drone Fleets","s":"","sr":-1,"t":7,"w":500,"note":"Pack 12","l":1,"o":66,"f":"+1 Strike Drone","c1":"50Q","c1r":50000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Strike Drone","ct":"50Q","ctr":50000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Strike Drone"],["Price of level L","50Q"],["Time of level L","30d"]],"b":["+1 Strike Drone"],"c":[50000000000000000],"d":[2592000]},
+{"sys":"research","n":"Execution Fleet","g":"Drone Fleets","s":"","sr":-1,"t":10,"w":800,"note":"Pack 15","l":1,"o":67,"f":"+1 Execution Drone","c1":"300aa","c1r":300000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Execution Drone","ct":"300aa","ctr":300000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Execution Drone"],["Price of level L","300aa"],["Time of level L","30d"]],"b":["+1 Execution Drone"],"c":[300000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Repair Fleet","g":"Drone Fleets","s":"","sr":-1,"t":7,"w":500,"note":"Pack 12","l":1,"o":68,"f":"+1 Repair Drone","c1":"50Q","c1r":50000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Repair Drone","ct":"50Q","ctr":50000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Repair Drone"],["Price of level L","50Q"],["Time of level L","30d"]],"b":["+1 Repair Drone"],"c":[50000000000000000],"d":[2592000]},
+{"sys":"research","n":"Phoenix Fleet","g":"Drone Fleets","s":"","sr":-1,"t":10,"w":800,"note":"Pack 15","l":1,"o":69,"f":"+1 Phoenix Drone","c1":"300aa","c1r":300000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Phoenix Drone","ct":"300aa","ctr":300000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Phoenix Drone"],["Price of level L","300aa"],["Time of level L","30d"]],"b":["+1 Phoenix Drone"],"c":[300000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Stasis Fleet","g":"Drone Fleets","s":"","sr":-1,"t":7,"w":500,"note":"Pack 12","l":1,"o":70,"f":"+1 Stasis Drone","c1":"50Q","c1r":50000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Stasis Drone","ct":"50Q","ctr":50000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Stasis Drone"],["Price of level L","50Q"],["Time of level L","30d"]],"b":["+1 Stasis Drone"],"c":[50000000000000000],"d":[2592000]},
+{"sys":"research","n":"Silencer Fleet","g":"Drone Fleets","s":"","sr":-1,"t":9,"w":600,"note":"Pack 14","l":1,"o":71,"f":"+1 Silencer Drone","c1":"30aa","c1r":30000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Silencer Drone","ct":"30aa","ctr":30000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Silencer Drone"],["Price of level L","30aa"],["Time of level L","30d"]],"b":["+1 Silencer Drone"],"c":[30000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Scholar Fleet","g":"Drone Fleets","s":"","sr":-1,"t":9,"w":600,"note":"Pack 14","l":1,"o":72,"f":"+1 Scholar Drone","c1":"30aa","c1r":30000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Scholar Drone","ct":"30aa","ctr":30000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Scholar Drone"],["Price of level L","30aa"],["Time of level L","30d"]],"b":["+1 Scholar Drone"],"c":[30000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Blight Fleet","g":"Drone Fleets","s":"","sr":-1,"t":9,"w":600,"note":"Pack 14","l":1,"o":73,"f":"+1 Blight Drone","c1":"30aa","c1r":30000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Blight Drone","ct":"30aa","ctr":30000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Blight Drone"],["Price of level L","30aa"],["Time of level L","30d"]],"b":["+1 Blight Drone"],"c":[30000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Siphon Fleet","g":"Drone Fleets","s":"","sr":-1,"t":9,"w":600,"note":"Pack 14","l":1,"o":74,"f":"+1 Siphon Drone","c1":"30aa","c1r":30000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Siphon Drone","ct":"30aa","ctr":30000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Siphon Drone"],["Price of level L","30aa"],["Time of level L","30d"]],"b":["+1 Siphon Drone"],"c":[30000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Repulsor Fleet","g":"Drone Fleets","s":"","sr":-1,"t":10,"w":800,"note":"Pack 15","l":1,"o":75,"f":"+1 Repulsor Drone","c1":"300aa","c1r":300000000000000000000,"t1":"30d","t1r":2592000,"m":"+1 Repulsor Drone","ct":"300aa","ctr":300000000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","+1 Repulsor Drone"],["Price of level L","300aa"],["Time of level L","30d"]],"b":["+1 Repulsor Drone"],"c":[300000000000000000000],"d":[2592000]},
+{"sys":"research","n":"Overtone Gain","g":"Economy","s":"Overtone Gain","sr":19,"t":-1,"w":0,"note":"","l":100,"o":76,"f":"×1.025 Overtone Gain","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×3.5 Overtone Gain","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+2.5% Overtone Gain × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Overtone Gain","n":[[1,0.025,3,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Coin Gain","g":"Economy","s":"Coin Gain","sr":20,"t":-1,"w":0,"note":"","l":100,"o":77,"f":"×1.025 Coin Gain","c1":"50","c1r":50,"t1":"1m","t1r":60,"m":"×3.5 Coin Gain","ct":"20.7B","ctr":20704493377,"tt":"95d16h36m10s","ttr":8267770,"fx":[["Gives at level L","+2.5% Coin Gain × L"],["Price of level L","50 × 1.2^(L − 1), rounded"],["Time of level L","1m × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Coin Gain","n":[[1,0.025,3,false]]},"c":{"a":50,"g":1.2},"d":{"a":60,"g":1.1}},
+{"sys":"research","n":"Bounty Mark","g":"Economy","s":"Bounty Mark","sr":21,"t":1,"w":600,"note":"With Goldmark Slingshot","l":50,"o":78,"f":"×1.02 Bounty Mark","c1":"500","c1r":500,"t1":"10m","t1r":600,"m":"×2 Bounty Mark","ct":"130.06B","ctr":130064147460,"tt":"50d2h57m7s","ttr":4330627,"fx":[["Gives at level L","+2% Bounty Mark × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","10m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Bounty Mark","n":[[1,0.02,2,false]]},"c":{"a":500,"g":1.45},"d":{"a":600,"g":1.15}},
+{"sys":"research","n":"Trophy Bounty","g":"Economy","s":"","sr":-1,"t":5,"w":400,"note":"Pack 8","l":10,"o":79,"f":"+10% coins from elites and bosses","c1":"10T","c1r":10000000000000,"t1":"1d","t1r":86400,"m":"+100% coins from elites and bosses","ct":"2.87Q","ctr":2865705572070000,"tt":"42d14h52m4s","ttr":3682324,"fx":[["Gives at level L","+10% coins from elites and bosses × L"],["Price of level L","10T × 1.7^(L − 1), rounded"],["Time of level L","1d × 1.3^(L − 1), rounded"]],"b":{"t":"+\u0001% coins from elites and bosses","n":[[0,10,0,false]]},"c":{"a":10000000000000,"g":1.7},"d":{"a":86400,"g":1.3}},
+{"sys":"research","n":"Interest","g":"Economy","s":"","sr":-1,"t":-1,"w":0,"note":"","l":10,"o":80,"f":"2% of a wave's coins on top","c1":"500","c1r":500,"t1":"2h18m","t1r":8280,"m":"20% of a wave's coins on top","ct":"1.11M","ctr":1106247,"tt":"17d9h38m46s","ttr":1503526,"fx":[["Gives at level L","2% of a wave's coins on top × L"],["Price of level L","500 × 2.2^(L − 1), rounded"],["Time of level L","2h18m × 1.6^(L − 1), rounded"]],"b":{"t":"\u0001% of a wave's coins on top","n":[[0,2,0,false]]},"c":{"a":500,"g":2.2},"d":{"a":8280,"g":1.6}},
+{"sys":"research","n":"XP Gain","g":"Economy","s":"XP Gain","sr":22,"t":3,"w":40,"note":"With entity levels","l":60,"o":81,"f":"×1.05 XP Gain","c1":"50","c1r":50,"t1":"2m","t1r":120,"m":"×4 XP Gain","ct":"534.36B","ctr":534364532095,"tt":"63d23h14m57s","ttr":5526897,"fx":[["Gives at level L","+5% XP Gain × L"],["Price of level L","50 × 1.45^(L − 1), rounded"],["Time of level L","2m × 1.16^(L − 1), rounded"]],"b":{"t":"×\u0001 XP Gain","n":[[1,0.05,2,false]]},"c":{"a":50,"g":1.45},"d":{"a":120,"g":1.16}},
+{"sys":"research","n":"Valor Mark","g":"Economy","s":"Valor Mark","sr":23,"t":-2,"w":0,"note":"With Laurel Launcher (Weapon Level legacy, Bronze tier)","l":50,"o":82,"f":"×1.01 Valor Mark","c1":"500","c1r":500,"t1":"10m","t1r":600,"m":"×1.5 Valor Mark","ct":"130.06B","ctr":130064147460,"tt":"50d2h57m7s","ttr":4330627,"fx":[["Gives at level L","+1% Valor Mark × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","10m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Valor Mark","n":[[1,0.01,2,false]]},"c":{"a":500,"g":1.45},"d":{"a":600,"g":1.15}},
+{"sys":"research","n":"Talent Point Drop Chance","g":"Economy","s":"Talent Point Drop Chance","sr":24,"t":1,"w":10,"note":"With the talent tree","l":50,"o":83,"f":"Boss +0.2%","c1":"360","c1r":360,"t1":"2h30m","t1r":9000,"m":"Boss +10%","ct":"31.64M","ctr":31636449,"tt":"15d21h40m2s","ttr":1374002,"fx":[["Gives at level L","Boss +0.2% × L"],["Price of level L","360 × 1.218^(L − 1), rounded"],["Time of level L","2h30m × 1.04^(L − 1), rounded"]],"b":{"t":"Boss +\u0001%","n":[[0,0.2,1,false]]},"c":{"a":360,"g":1.218},"d":{"a":9000,"g":1.04}},
+{"sys":"research","n":"Beacon Resonance","g":"Harbinger","s":"","sr":-1,"t":8,"w":350,"note":"Pack 13","l":10,"o":84,"f":"+10% of the base Beacon drop chance","c1":"50Q","c1r":50000000000000000,"t1":"7d","t1r":604800,"m":"+100% of the base Beacon drop chance","ct":"9.08aa","ctr":9079263564800004000,"tt":"181d17h3m30s","ttr":15699810,"fx":[["Gives at level L","+10% of the base Beacon drop chance × L"],["Price of level L","50Q × 1.6^(L − 1), rounded"],["Time of level L","7d × 1.2^(L − 1), rounded"]],"b":{"t":"+\u0001% of the base Beacon drop chance","n":[[0,10,0,false]]},"c":{"a":50000000000000000,"g":1.6},"d":{"a":604800,"g":1.2}},
+{"sys":"research","n":"Relic Yield","g":"Harbinger","s":"","sr":-1,"t":8,"w":350,"note":"Pack 13","l":10,"o":85,"f":"+10% Relics per Harbinger","c1":"50Q","c1r":50000000000000000,"t1":"7d","t1r":604800,"m":"+100% Relics per Harbinger","ct":"9.08aa","ctr":9079263564800004000,"tt":"181d17h3m30s","ttr":15699810,"fx":[["Gives at level L","+10% Relics per Harbinger × L"],["Price of level L","50Q × 1.6^(L − 1), rounded"],["Time of level L","7d × 1.2^(L − 1), rounded"]],"b":{"t":"+\u0001% Relics per Harbinger","n":[[0,10,0,false]]},"c":{"a":50000000000000000,"g":1.6},"d":{"a":604800,"g":1.2}},
+{"sys":"research","n":"Auto-Summon","g":"Harbinger","s":"","sr":-1,"t":8,"w":350,"note":"Pack 13","l":1,"o":86,"f":"Calls the Harbinger at a wave you set","c1":"100Q","c1r":100000000000000000,"t1":"30d","t1r":2592000,"m":"Calls the Harbinger at a wave you set","ct":"100Q","ctr":100000000000000000,"tt":"30d","ttr":2592000,"fx":[["Gives at level L","Calls the Harbinger at a wave you set"],["Price of level L","100Q"],["Time of level L","30d"]],"b":["Calls the Harbinger at a wave you set"],"c":[100000000000000000],"d":[2592000]},
+{"sys":"research","n":"Knockback","g":"Debuffs","s":"Knockback","sr":25,"t":4,"w":400,"note":"Pack 6","l":20,"o":87,"f":"×1.01 Knockback","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Knockback","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Knockback × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Knockback","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Slow","g":"Debuffs","s":"Slow","sr":26,"t":3,"w":300,"note":"Pack 4","l":25,"o":88,"f":"×1.01 Slow","c1":"500","c1r":500,"t1":"1h15m","t1r":4500,"m":"×1.25 Slow","ct":"12.02M","ctr":12020355,"tt":"11d1h59m30s","ttr":957570,"fx":[["Gives at level L","+1% Slow × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","1h15m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Slow","n":[[1,0.01,2,false]]},"c":{"a":500,"g":1.45},"d":{"a":4500,"g":1.15}},
+{"sys":"research","n":"Slow Duration","g":"Debuffs","s":"Slow Duration","sr":27,"t":3,"w":300,"note":"Pack 4","l":20,"o":89,"f":"×1.01 Slow Duration","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Slow Duration","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Slow Duration × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Slow Duration","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Weaken","g":"Debuffs","s":"Weaken","sr":28,"t":3,"w":300,"note":"Pack 4","l":25,"o":90,"f":"×1.025 Weaken","c1":"500","c1r":500,"t1":"1h15m","t1r":4500,"m":"×1.625 Weaken","ct":"12.02M","ctr":12020355,"tt":"11d1h59m30s","ttr":957570,"fx":[["Gives at level L","+2.5% Weaken × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","1h15m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Weaken","n":[[1,0.025,3,false]]},"c":{"a":500,"g":1.45},"d":{"a":4500,"g":1.15}},
+{"sys":"research","n":"Weaken Duration","g":"Debuffs","s":"Weaken Duration","sr":29,"t":3,"w":300,"note":"Pack 4","l":20,"o":91,"f":"×1.01 Weaken Duration","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Weaken Duration","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Weaken Duration × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Weaken Duration","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Attack Slow","g":"Debuffs","s":"Attack Slow","sr":30,"t":3,"w":300,"note":"Pack 4","l":25,"o":92,"f":"×1.025 Attack Slow","c1":"500","c1r":500,"t1":"1h15m","t1r":4500,"m":"×1.625 Attack Slow","ct":"12.02M","ctr":12020355,"tt":"11d1h59m30s","ttr":957570,"fx":[["Gives at level L","+2.5% Attack Slow × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","1h15m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Attack Slow","n":[[1,0.025,3,false]]},"c":{"a":500,"g":1.45},"d":{"a":4500,"g":1.15}},
+{"sys":"research","n":"Attack Slow Duration","g":"Debuffs","s":"Attack Slow Duration","sr":31,"t":3,"w":300,"note":"Pack 4","l":20,"o":93,"f":"×1.01 Attack Slow Duration","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Attack Slow Duration","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Attack Slow Duration × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Attack Slow Duration","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Heal Block","g":"Debuffs","s":"Heal Block","sr":32,"t":3,"w":300,"note":"Pack 4","l":25,"o":94,"f":"×1.01 Heal Block","c1":"500","c1r":500,"t1":"1h15m","t1r":4500,"m":"×1.25 Heal Block","ct":"12.02M","ctr":12020355,"tt":"11d1h59m30s","ttr":957570,"fx":[["Gives at level L","+1% Heal Block × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","1h15m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Heal Block","n":[[1,0.01,2,false]]},"c":{"a":500,"g":1.45},"d":{"a":4500,"g":1.15}},
+{"sys":"research","n":"Heal Block Duration","g":"Debuffs","s":"Heal Block Duration","sr":33,"t":3,"w":300,"note":"Pack 4","l":20,"o":95,"f":"×1.01 Heal Block Duration","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Heal Block Duration","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Heal Block Duration × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Heal Block Duration","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Vulnerable","g":"Debuffs","s":"Vulnerable","sr":34,"t":3,"w":300,"note":"Pack 4","l":25,"o":96,"f":"×1.025 Vulnerable","c1":"500","c1r":500,"t1":"1h15m","t1r":4500,"m":"×1.625 Vulnerable","ct":"12.02M","ctr":12020355,"tt":"11d1h59m30s","ttr":957570,"fx":[["Gives at level L","+2.5% Vulnerable × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","1h15m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Vulnerable","n":[[1,0.025,3,false]]},"c":{"a":500,"g":1.45},"d":{"a":4500,"g":1.15}},
+{"sys":"research","n":"Vulnerable Duration","g":"Debuffs","s":"Vulnerable Duration","sr":35,"t":3,"w":300,"note":"Pack 4","l":20,"o":97,"f":"×1.01 Vulnerable Duration","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"×1.2 Vulnerable Duration","ct":"57.61M","ctr":57610513,"tt":"23d20h45m","ttr":2061900,"fx":[["Gives at level L","+1% Vulnerable Duration × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Vulnerable Duration","n":[[1,0.01,2,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"research","n":"Leech Potency","g":"Buffs","s":"Leech Potency","sr":38,"t":3,"w":10,"note":"Pack 3","l":50,"o":98,"f":"×1.05 Leech Potency","c1":"500","c1r":500,"t1":"10m","t1r":600,"m":"×3.5 Leech Potency","ct":"130.06B","ctr":130064147460,"tt":"50d2h57m7s","ttr":4330627,"fx":[["Gives at level L","+5% Leech Potency × L"],["Price of level L","500 × 1.45^(L − 1), rounded"],["Time of level L","10m × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Leech Potency","n":[[1,0.05,2,false]]},"c":{"a":500,"g":1.45},"d":{"a":600,"g":1.15}},
+{"sys":"research","n":"Overflow Capacity","g":"Buffs","s":"","sr":-1,"t":3,"w":10,"note":"Pack 3","l":25,"o":99,"f":"+1% Barrier Cap","c1":"50K","c1r":50000,"t1":"10h","t1r":36000,"m":"+25% Barrier Cap","ct":"258.83M","ctr":258825185,"tt":"40d23h28m14s","ttr":3540494,"fx":[["Gives at level L","+1% Barrier Cap × L"],["Price of level L","50K × 1.35^(L − 1), rounded"],["Time of level L","10h × 1.1^(L − 1), rounded"]],"b":{"t":"+\u0001% Barrier Cap","n":[[0,1,0,false]]},"c":{"a":50000,"g":1.35},"d":{"a":36000,"g":1.1}},
+{"sys":"augments","n":"Max Health","g":"Defense","s":"Max Health","sr":0,"t":-1,"w":0,"note":"","l":4800,"o":0,"f":"×1.006","c1":"1","c1r":0,"c1t":"about 10^0.0","m":"×281.47T","ct":"9.55ai","ctr":42.97979446154035,"ctt":"about 10^43.0","fx":[["Gives at level L","×2^(L ÷ 100), which is ×1.007 a level"],["Price of level L","1 × 1.02^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","4 × 1.265^(n − 1), rounded"]],"pl":"×1.007","cg":"+2%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,4800],"b":{"x":100},"c":{"a":1,"g":1.02}},
+{"sys":"augments","n":"Health Regen","g":"Defense","s":"Health Regen","sr":1,"t":-1,"w":0,"note":"","l":4800,"o":1,"f":"×1.006","c1":"1","c1r":0,"c1t":"about 10^0.0","m":"×281.47T","ct":"9.55ai","ctr":42.97979446154035,"ctt":"about 10^43.0","fx":[["Gives at level L","×2^(L ÷ 100), which is ×1.007 a level"],["Price of level L","1 × 1.02^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","4 × 1.265^(n − 1), rounded"]],"pl":"×1.007","cg":"+2%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,4800],"b":{"x":100},"c":{"a":1,"g":1.02}},
+{"sys":"augments","n":"Deflection","g":"Defense","s":"Deflection","sr":2,"t":-1,"w":0,"note":"","l":50,"o":2,"f":"+1%","c1":"15","c1r":1.1760912590556813,"c1t":"about 10^1.2","m":"+50%","ct":"12.29M","ctr":7.089429810960613,"ctt":"about 10^7.1","fx":[["Gives at level L","+1% Deflection × L"],["Price of level L","15 × 1.28^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","30 × 1.2^(n − 1), rounded"]],"pl":"+1%","cg":"+28%","at":[1,2,3,4,5,10,15,20,25,30,40,50],"b":{"t":"+\u0001%","n":[[0,1,0,false]]},"c":{"a":15,"g":1.28}},
+{"sys":"augments","n":"Block","g":"Defense","s":"Block","sr":3,"t":-1,"w":0,"note":"","l":40,"o":3,"f":"+1 (+0.99%)","c1":"44","c1r":1.6434526764861874,"c1t":"about 10^1.6","m":"+40 (+28.57%)","ct":"2.58B","ctr":9.411887736450346,"ctt":"about 10^9.4","fx":[["Gives at level L","+1 (+0.99%) × L"],["Price of level L","44 × 1.54^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","64 × 1.32^(n − 1), rounded"]],"pl":"+1 (+0.99%)","cg":"+54%","at":[1,2,3,4,5,10,15,20,25,30,40],"b":["+1 (+0.99%)","+2 (+1.96%)","+3 (+2.91%)","+4 (+3.84%)","+5 (+4.76%)","+10 (+9.09%)","+15 (+13.04%)","+20 (+16.66%)","+25 (+20%)","+30 (+23.07%)","+40 (+28.57%)"],"c":{"a":44,"g":1.54}},
+{"sys":"augments","n":"Resistance","g":"Defense","s":"Resistance","sr":4,"t":-1,"w":0,"note":"","l":150,"o":4,"f":"+1 (+0.99%)","c1":"62","c1r":1.792391689498254,"c1t":"about 10^1.8","m":"+150 (+60%)","ct":"233.64T","ctr":14.368548600977418,"ctt":"about 10^14.4","fx":[["Gives at level L","+1 (+0.99%) × L"],["Price of level L","62 × 1.2^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","64 × 1.32^(n − 1), rounded"]],"pl":"+1 (+0.99%)","cg":"+20%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150],"b":["+1 (+0.99%)","+2 (+1.96%)","+3 (+2.91%)","+4 (+3.84%)","+5 (+4.76%)","+10 (+9.09%)","+15 (+13.04%)","+20 (+16.66%)","+25 (+20%)","+30 (+23.07%)","+40 (+28.57%)","+50 (+33.33%)","+75 (+42.85%)","+100 (+50%)","+150 (+60%)"],"c":{"a":62,"g":1.2}},
+{"sys":"augments","n":"Damage","g":"Offense","s":"Damage","sr":5,"t":-1,"w":0,"note":"","l":4800,"o":5,"f":"×1.006","c1":"1","c1r":0,"c1t":"about 10^0.0","m":"×281.47T","ct":"9.55ai","ctr":42.97979446154035,"ctt":"about 10^43.0","fx":[["Gives at level L","×2^(L ÷ 100), which is ×1.007 a level"],["Price of level L","1 × 1.02^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","4 × 1.265^(n − 1), rounded"]],"pl":"×1.007","cg":"+2%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,4800],"b":{"x":100},"c":{"a":1,"g":1.02}},
+{"sys":"augments","n":"Attack Speed","g":"Offense","s":"Attack Speed","sr":6,"t":-1,"w":0,"note":"","l":50,"o":6,"f":"×1.005","c1":"10","c1r":1,"c1t":"about 10^1.0","m":"×1.25","ct":"454.97K","ctr":5.657984670020475,"ctt":"about 10^5.7","fx":[["Gives at level L","+0.5% Attack Speed × L"],["Price of level L","10 × 1.2^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","20 × 1.15^(n − 1), rounded"]],"pl":"+0.5%","cg":"+20%","at":[1,2,3,4,5,10,15,20,25,30,40,50],"b":{"t":"×\u0001","n":[[1,0.005,3,false]]},"c":{"a":10,"g":1.2}},
+{"sys":"augments","n":"Projectile Speed","g":"Offense","s":"Projectile Speed","sr":7,"t":-1,"w":0,"note":"","l":100,"o":7,"f":"×1.003","c1":"20","c1r":1.3010299956639813,"c1t":"about 10^1.3","m":"×1.3","ct":"1.71B","ctr":9.233958193059944,"ctt":"about 10^9.2","fx":[["Gives at level L","+0.3% Projectile Speed × L"],["Price of level L","20 × 1.18^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+18%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":20,"g":1.18}},
+{"sys":"augments","n":"Range","g":"Offense","s":"Range","sr":8,"t":-1,"w":0,"note":"","l":100,"o":8,"f":"×1.003","c1":"20","c1r":1.3010299956639813,"c1t":"about 10^1.3","m":"×1.3","ct":"1.71B","ctr":9.233958193059944,"ctt":"about 10^9.2","fx":[["Gives at level L","+0.3% Range × L"],["Price of level L","20 × 1.18^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+18%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":20,"g":1.18}},
+{"sys":"augments","n":"DoT Damage","g":"Offense","s":"DoT Damage","sr":9,"t":1,"w":50,"note":"With Venom Needler","l":200,"o":9,"f":"×1.01","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×3","ct":"229.84T","ctr":14.361416820338372,"ctt":"about 10^14.4","fx":[["Gives at level L","+1% DoT Damage × L"],["Price of level L","25 × 1.15^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.06^(n − 1), rounded"]],"pl":"+1%","cg":"+15%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200],"b":{"t":"×\u0001","n":[[1,0.01,2,false]]},"c":{"a":25,"g":1.15}},
+{"sys":"augments","n":"DoT Duration","g":"Offense","s":"DoT Duration","sr":10,"t":1,"w":50,"note":"With Venom Needler","l":75,"o":10,"f":"×1.004","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"601.31M","ctr":8.779095452153578,"ctt":"about 10^8.8","fx":[["Gives at level L","+0.4% DoT Duration × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.4%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Bounce Range","g":"Offense","s":"Bounce Range","sr":11,"t":3,"w":70,"note":"With Hail Defense Array","l":100,"o":11,"f":"×1.003","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"106.35B","ctr":11.026723316148496,"ctt":"about 10^11.0","fx":[["Gives at level L","+0.3% Bounce Range × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Hit Width","g":"Offense","s":"Hit Width","sr":12,"t":2,"w":350,"note":"With Repulsor Spiral","l":100,"o":12,"f":"×1.003","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"106.35B","ctr":11.026723316148496,"ctt":"about 10^11.0","fx":[["Gives at level L","+0.3% Hit Width × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Cone Width","g":"Offense","s":"Cone Width","sr":13,"t":4,"w":175,"note":"With Static Cone","l":100,"o":13,"f":"×1.003","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"106.35B","ctr":11.026723316148496,"ctt":"about 10^11.0","fx":[["Gives at level L","+0.3% Cone Width × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Blast Radius","g":"Offense","s":"Blast Radius","sr":14,"t":1,"w":600,"note":"With Goldmark Slingshot","l":100,"o":14,"f":"×1.003","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"106.35B","ctr":11.026723316148496,"ctt":"about 10^11.0","fx":[["Gives at level L","+0.3% Blast Radius × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Drone Speed","g":"Drones","s":"Drone Speed","sr":15,"t":6,"w":10,"note":"With the drones","l":100,"o":15,"f":"×1.005","c1":"10B","c1r":10,"c1t":"about 10^10.0","m":"×1.5","ct":"6.96Q","ctr":15.842615821194432,"ctt":"about 10^15.8","fx":[["Gives at level L","+0.5% Drone Speed × L"],["Price of level L","10B × 1.12^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.5%","cg":"+12%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.005,3,false]]},"c":{"a":10000000000,"g":1.12}},
+{"sys":"augments","n":"Drone Orbit","g":"Drones","s":"Drone Orbit","sr":16,"t":6,"w":10,"note":"With the drones","l":100,"o":16,"f":"×1.003","c1":"10B","c1r":10,"c1t":"about 10^10.0","m":"×1.3","ct":"6.96Q","ctr":15.842615821194432,"ctt":"about 10^15.8","fx":[["Gives at level L","+0.3% Drone Orbit × L"],["Price of level L","10B × 1.12^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.3%","cg":"+12%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.003,3,false]]},"c":{"a":10000000000,"g":1.12}},
+{"sys":"augments","n":"Drone Cooldown","g":"Drones","s":"Drone Cooldown","sr":17,"t":6,"w":10,"note":"With the drones","l":50,"o":17,"f":"×0.995","c1":"10B","c1r":10,"c1t":"about 10^10.0","m":"×0.75","ct":"8.19Q","ctr":15.913338557457605,"ctt":"about 10^15.9","fx":[["Gives at level L","-0.5% Drone Cooldown × L"],["Price of level L","10B × 1.28^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"-0.5%","cg":"+28%","at":[1,2,3,4,5,10,15,20,25,30,40,50],"b":{"t":"×\u0001","n":[[1,-0.005,3,false]]},"c":{"a":10000000000,"g":1.28}},
+{"sys":"augments","n":"Overtone Gain","g":"Economy","s":"Overtone Gain","sr":19,"t":-1,"w":0,"note":"","l":100,"o":18,"f":"×1.01","c1":"50","c1r":1.6989700043360187,"c1t":"about 10^1.7","m":"×2","ct":"20.7B","ctr":10.316064608200968,"ctt":"about 10^10.3","fx":[["Gives at level L","+1% Overtone Gain × L"],["Price of level L","50 × 1.2^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","30 × 1.12^(n − 1), rounded"]],"pl":"+1%","cg":"+20%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.01,2,false]]},"c":{"a":50,"g":1.2}},
+{"sys":"augments","n":"Coin Gain","g":"Economy","s":"Coin Gain","sr":20,"t":-1,"w":0,"note":"","l":5600,"o":19,"f":"×1.003","c1":"1","c1r":0,"c1t":"about 10^0.0","m":"×268.44M","ct":"874.62am","ctr":56.94182095207908,"ctt":"about 10^56.9","fx":[["Gives at level L","×2^(L ÷ 200), which is ×1.0035 a level"],["Price of level L","1 × 1.023^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","5 × 1.183^(n − 1), rounded"]],"pl":"×1.003","cg":"+2.3%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,5600],"b":{"x":200},"c":{"a":1,"g":1.023}},
+{"sys":"augments","n":"Bounty Mark","g":"Economy","s":"Bounty Mark","sr":21,"t":1,"w":600,"note":"With Goldmark Slingshot","l":5600,"o":20,"f":"×1.003","c1":"1","c1r":0,"c1t":"about 10^0.0","m":"×268.44M","ct":"874.62am","ctr":56.94182095207908,"ctt":"about 10^56.9","fx":[["Gives at level L","×2^(L ÷ 200), which is ×1.0035 a level"],["Price of level L","1 × 1.023^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","5 × 1.183^(n − 1), rounded"]],"pl":"×1.003","cg":"+2.3%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,5600],"b":{"x":200},"c":{"a":1,"g":1.023}},
+{"sys":"augments","n":"XP Gain","g":"Economy","s":"XP Gain","sr":22,"t":3,"w":40,"note":"With entity levels","l":100,"o":21,"f":"×1.01","c1":"20","c1r":1.3010299956639813,"c1t":"about 10^1.3","m":"×2","ct":"85.08B","ctr":10.929813303142483,"ctt":"about 10^10.9","fx":[["Gives at level L","+1% XP Gain × L"],["Price of level L","20 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","20 × 1.1^(n − 1), rounded"]],"pl":"+1%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.01,2,false]]},"c":{"a":20,"g":1.23}},
+{"sys":"augments","n":"Valor Mark","g":"Economy","s":"Valor Mark","sr":23,"t":-2,"w":0,"note":"With Laurel Launcher (Weapon Level legacy, Bronze tier)","l":100,"o":22,"f":"×1.01","c1":"20","c1r":1.3010299956639813,"c1t":"about 10^1.3","m":"×2","ct":"85.08B","ctr":10.929813303142483,"ctt":"about 10^10.9","fx":[["Gives at level L","+1% Valor Mark × L"],["Price of level L","20 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","20 × 1.1^(n − 1), rounded"]],"pl":"+1%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.01,2,false]]},"c":{"a":20,"g":1.23}},
+{"sys":"augments","n":"Talent Point Drop Chance","g":"Economy","s":"Talent Point Drop Chance","sr":24,"t":1,"w":10,"note":"With the talent tree","l":50,"o":23,"f":"Boss +0.25%","c1":"400","c1r":2.6020599913279625,"c1t":"about 10^2.6","m":"Boss +12.5%","ct":"756.66T","ctr":14.878901162250678,"ctt":"about 10^14.9","fx":[["Gives at level L","Boss +0.25% Talent Point Drop Chance × L"],["Price of level L","400 × 1.75^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","50 × 1.2^(n − 1), rounded"]],"pl":"Boss +0.25%","cg":"+75%","at":[1,2,3,4,5,10,15,20,25,30,40,50],"b":{"t":"Boss +\u0001%","n":[[0,0.25,2,false]]},"c":{"a":400,"g":1.75}},
+{"sys":"augments","n":"Knockback","g":"Debuffs","s":"Knockback","sr":25,"t":3,"w":70,"note":"With Hail Defense Array","l":100,"o":24,"f":"×1.005","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.5","ct":"106.35B","ctr":11.026723316148496,"ctt":"about 10^11.0","fx":[["Gives at level L","+0.5% Knockback × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.5%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100],"b":{"t":"×\u0001","n":[[1,0.005,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Slow","g":"Debuffs","s":"Slow","sr":26,"t":1,"w":175,"note":"With Chill Burst","l":40,"o":25,"f":"×1.005","c1":"650","c1r":2.8129133566428557,"c1t":"about 10^2.8","m":"×1.2","ct":"177.2M","ctr":8.248460227495574,"ctt":"about 10^8.2","fx":[["Gives at level L","+0.5% Slow × L"],["Price of level L","650 × 1.33^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","25 × 1.15^(n − 1), rounded"]],"pl":"+0.5%","cg":"+33%","at":[1,2,3,4,5,10,15,20,25,30,40],"b":{"t":"×\u0001","n":[[1,0.005,3,false]]},"c":{"a":650,"g":1.33}},
+{"sys":"augments","n":"Slow Duration","g":"Debuffs","s":"Slow Duration","sr":27,"t":1,"w":175,"note":"With Chill Burst","l":75,"o":26,"f":"×1.004","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"601.31M","ctr":8.779095452153578,"ctt":"about 10^8.8","fx":[["Gives at level L","+0.4% Slow Duration × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.4%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Weaken","g":"Debuffs","s":"Weaken","sr":28,"t":2,"w":20,"note":"With Hexfang Darts","l":40,"o":27,"f":"×1.008","c1":"650","c1r":2.8129133566428557,"c1t":"about 10^2.8","m":"×1.32","ct":"177.2M","ctr":8.248460227495574,"ctt":"about 10^8.2","fx":[["Gives at level L","+0.8% Weaken × L"],["Price of level L","650 × 1.33^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","25 × 1.15^(n − 1), rounded"]],"pl":"+0.8%","cg":"+33%","at":[1,2,3,4,5,10,15,20,25,30,40],"b":{"t":"×\u0001","n":[[1,0.008,3,false]]},"c":{"a":650,"g":1.33}},
+{"sys":"augments","n":"Weaken Duration","g":"Debuffs","s":"Weaken Duration","sr":29,"t":2,"w":20,"note":"With Hexfang Darts","l":75,"o":28,"f":"×1.004","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×1.3","ct":"601.31M","ctr":8.779095452153578,"ctt":"about 10^8.8","fx":[["Gives at level L","+0.4% Weaken Duration × L"],["Price of level L","25 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.4%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":25,"g":1.23}},
+{"sys":"augments","n":"Attack Slow","g":"Debuffs","s":"Attack Slow","sr":30,"t":2,"w":350,"note":"With Repulsor Spiral","l":40,"o":29,"f":"×1.008","c1":"100K","c1r":5,"c1t":"about 10^5.0","m":"×1.32","ct":"27.26B","ctr":10.435546871320838,"ctt":"about 10^10.4","fx":[["Gives at level L","+0.8% Attack Slow × L"],["Price of level L","100K × 1.33^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","25 × 1.15^(n − 1), rounded"]],"pl":"+0.8%","cg":"+33%","at":[1,2,3,4,5,10,15,20,25,30,40],"b":{"t":"×\u0001","n":[[1,0.008,3,false]]},"c":{"a":100000,"g":1.33}},
+{"sys":"augments","n":"Attack Slow Duration","g":"Debuffs","s":"Attack Slow Duration","sr":31,"t":2,"w":350,"note":"With Repulsor Spiral","l":75,"o":30,"f":"×1.004","c1":"1200","c1r":3.0791812460476247,"c1t":"about 10^3.1","m":"×1.3","ct":"28.86B","ctr":10.460336689484025,"ctt":"about 10^10.5","fx":[["Gives at level L","+0.4% Attack Slow Duration × L"],["Price of level L","1200 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.4%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":1200,"g":1.23}},
+{"sys":"augments","n":"Heal Block","g":"Debuffs","s":"Heal Block","sr":32,"t":4,"w":40,"note":"With Cauterizing Lance","l":40,"o":31,"f":"×1.004","c1":"45K","c1r":4.653212513775344,"c1t":"about 10^4.7","m":"×1.16","ct":"12.27B","ctr":10.088759385085561,"ctt":"about 10^10.1","fx":[["Gives at level L","+0.4% Heal Block × L"],["Price of level L","45K × 1.33^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","25 × 1.15^(n − 1), rounded"]],"pl":"+0.4%","cg":"+33%","at":[1,2,3,4,5,10,15,20,25,30,40],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":45000,"g":1.33}},
+{"sys":"augments","n":"Heal Block Duration","g":"Debuffs","s":"Heal Block Duration","sr":33,"t":4,"w":40,"note":"With Cauterizing Lance","l":75,"o":32,"f":"×1.004","c1":"500","c1r":2.6989700043360187,"c1t":"about 10^2.7","m":"×1.3","ct":"12.03B","ctr":10.080125447781448,"ctt":"about 10^10.1","fx":[["Gives at level L","+0.4% Heal Block Duration × L"],["Price of level L","500 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.4%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":500,"g":1.23}},
+{"sys":"augments","n":"Vulnerable","g":"Debuffs","s":"Vulnerable","sr":34,"t":4,"w":10,"note":"With Fault Darts","l":40,"o":33,"f":"×1.008","c1":"200K","c1r":5.301029995663981,"c1t":"about 10^5.3","m":"×1.32","ct":"54.52B","ctr":10.73657686698482,"ctt":"about 10^10.7","fx":[["Gives at level L","+0.8% Vulnerable × L"],["Price of level L","200K × 1.33^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","25 × 1.15^(n − 1), rounded"]],"pl":"+0.8%","cg":"+33%","at":[1,2,3,4,5,10,15,20,25,30,40],"b":{"t":"×\u0001","n":[[1,0.008,3,false]]},"c":{"a":200000,"g":1.33}},
+{"sys":"augments","n":"Vulnerable Duration","g":"Debuffs","s":"Vulnerable Duration","sr":35,"t":4,"w":10,"note":"With Fault Darts","l":75,"o":34,"f":"×1.004","c1":"2500","c1r":3.3979400086720375,"c1t":"about 10^3.4","m":"×1.3","ct":"60.13B","ctr":10.779095452103022,"ctt":"about 10^10.8","fx":[["Gives at level L","+0.4% Vulnerable Duration × L"],["Price of level L","2500 × 1.23^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.1^(n − 1), rounded"]],"pl":"+0.4%","cg":"+23%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75],"b":{"t":"×\u0001","n":[[1,0.004,3,false]]},"c":{"a":2500,"g":1.23}},
+{"sys":"augments","n":"Leech Potency","g":"Buffs","s":"Leech Potency","sr":38,"t":-2,"w":0,"note":"With Thunder Chain (Damage Dealt legacy, Gold tier)","l":200,"o":35,"f":"×1.005","c1":"25","c1r":1.3979400086720377,"c1t":"about 10^1.4","m":"×2","ct":"229.84T","ctr":14.361416820338372,"ctt":"about 10^14.4","fx":[["Gives at level L","+0.5% Leech Potency × L"],["Price of level L","25 × 1.15^(L − 1), rounded to whole coins"],["Overtones for the nth level in a run","15 × 1.06^(n − 1), rounded"]],"pl":"+0.5%","cg":"+15%","at":[1,2,3,4,5,10,15,20,25,30,40,50,75,100,150,200],"b":{"t":"×\u0001","n":[[1,0.005,3,false]]},"c":{"a":25,"g":1.15}},
+{"sys":"vault","n":"Extra Weapon Slot","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":2,"o":0,"f":"+1 Weapon Slot","c1":"5000","c1r":5000,"c1t":"5,000","m":"+2 Weapon Slots","ct":"15K","ctr":15000,"ctt":"15,000","fx":[["Gives at level L","+1 Weapon Slot × L"],["Price of level L","5000 × 2^(L − 1), rounded"]],"b":["+1 Weapon Slot","+2 Weapon Slots"],"c":[5000,10000]},
+{"sys":"vault","n":"Extra Tower Slot","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":1,"o":1,"f":"+1 Tower Slot","c1":"10K","c1r":10000,"c1t":"10,000","m":"+1 Tower Slot","ct":"10K","ctr":10000,"ctt":"10,000","fx":[["Gives at level L","+1 Tower Slot"],["Price of level L","10K"]],"b":["+1 Tower Slot"],"c":[10000]},
+{"sys":"vault","n":"Extra Drone Slot","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":1,"o":2,"f":"+1 Drone Slot","c1":"10K","c1r":10000,"c1t":"10,000","m":"+1 Drone Slot","ct":"10K","ctr":10000,"ctt":"10,000","fx":[["Gives at level L","+1 Drone Slot"],["Price of level L","10K"]],"b":["+1 Drone Slot"],"c":[10000]},
+{"sys":"vault","n":"Daily Quest Swaps","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":3,"o":3,"f":"+1 quest swap a day","c1":"500","c1r":500,"c1t":"500","m":"+3 quest swaps a day","ct":"3000","ctr":3000,"ctt":"3,000","fx":[["Gives at level L","+1 quest swap a day × L"],["Price of level L","Set level by level: 500, 1000, 1500"]],"b":{"t":"+\u0001 quest swaps a day","n":[[0,1,0,false]]},"c":[500,1000,1500]},
+{"sys":"vault","n":"Weekly Quest Swaps","g":"Core","s":"","sr":-1,"t":-1,"w":0,"note":"","l":3,"o":4,"f":"+1 weekly quest swap a week","c1":"1000","c1r":1000,"c1t":"1,000","m":"+3 weekly quest swaps a week","ct":"6000","ctr":6000,"ctt":"6,000","fx":[["Gives at level L","+1 weekly quest swap a week × L"],["Price of level L","Set level by level: 1000, 2000, 3000"]],"b":{"t":"+\u0001 weekly quest swaps a week","n":[[0,1,0,false]]},"c":[1000,2000,3000]},
+{"sys":"vault","n":"Fourth Card","g":"Blessings","s":"","sr":-1,"t":-1,"w":0,"note":"","l":1,"o":5,"f":"+1 blessing card to pick from","c1":"1000","c1r":1000,"c1t":"1,000","m":"+1 blessing card to pick from","ct":"1000","ctr":1000,"ctt":"1,000","fx":[["Gives at level L","+1 blessing card to pick from"],["Price of level L","1000"]],"b":["+1 blessing card to pick from"],"c":[1000]},
+{"sys":"vault","n":"Heirloom Blessing","g":"Blessings","s":"","sr":-1,"t":-1,"w":0,"note":"","l":3,"o":6,"f":"Your chosen Common or Rare blessing is in a run's first offer","c1":"1000","c1r":1000,"c1t":"1,000","m":"A chosen Common or Rare blessing is in each of a run's first 3 offers","ct":"7000","ctr":7000,"ctt":"7,000","fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","1000 × 2^(L − 1), rounded"]],"b":{"t":"A chosen Common or Rare blessing is in each of a run's first \u0001 offers","n":[[0,1,0,false]]},"c":{"a":1000,"g":2}},
+{"sys":"vault","n":"Second Wind","g":"Defense","s":"","sr":-1,"t":-1,"w":0,"note":"","l":2,"o":7,"f":"Revive once a run at 100% health","c1":"2000","c1r":2000,"c1t":"2,000","m":"Revive once a run at 100% health, immune for 10s, with a wave that kills everything in its path","ct":"7000","ctr":7000,"ctt":"7,000","fx":[["Gives at level L","Set level by level: see the level list below"],["Price of level L","2000 × 2.5^(L − 1), rounded"]],"b":["Revive once a run at 100% health","Revive once a run at 100% health, immune for 10s, with a wave that kills everything in its path"],"c":[2000,5000]},
+{"sys":"vault","n":"Max Health","g":"Defense","s":"Max Health","sr":0,"t":-1,"w":0,"note":"","l":20,"o":8,"f":"×1.1 Max Health","c1":"250","c1r":250,"c1t":"250","m":"×3 Max Health","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+10% Max Health × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Max Health","n":[[1,0.1,1,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Health Regen","g":"Defense","s":"Health Regen","sr":1,"t":-1,"w":0,"note":"","l":20,"o":9,"f":"×1.1 Health Regen","c1":"250","c1r":250,"c1t":"250","m":"×3 Health Regen","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+10% Health Regen × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Health Regen","n":[[1,0.1,1,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Damage","g":"Offense","s":"Damage","sr":5,"t":-1,"w":0,"note":"","l":20,"o":10,"f":"×1.1 Damage","c1":"250","c1r":250,"c1t":"250","m":"×3 Damage","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+10% Damage × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Damage","n":[[1,0.1,1,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Range","g":"Offense","s":"Range","sr":8,"t":-1,"w":0,"note":"","l":10,"o":11,"f":"×1.01 Range","c1":"250","c1r":250,"c1t":"250","m":"×1.1 Range","ct":"5076","ctr":5076,"ctt":"5,076","fx":[["Gives at level L","+1% Range × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Range","n":[[1,0.01,2,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Overtone Gain","g":"Economy","s":"Overtone Gain","sr":19,"t":-1,"w":0,"note":"","l":20,"o":12,"f":"×1.05 Overtone Gain","c1":"250","c1r":250,"c1t":"250","m":"×2 Overtone Gain","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+5% Overtone Gain × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Overtone Gain","n":[[1,0.05,2,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Coin Gain","g":"Economy","s":"Coin Gain","sr":20,"t":-1,"w":0,"note":"","l":20,"o":13,"f":"×1.05 Coin Gain","c1":"250","c1r":250,"c1t":"250","m":"×2 Coin Gain","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+5% Coin Gain × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Coin Gain","n":[[1,0.05,2,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Bounty Mark","g":"Economy","s":"Bounty Mark","sr":21,"t":-1,"w":0,"note":"","l":20,"o":14,"f":"×1.05 Bounty Mark","c1":"250","c1r":250,"c1t":"250","m":"×2 Bounty Mark","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+5% Bounty Mark × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Bounty Mark","n":[[1,0.05,2,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"XP Gain","g":"Economy","s":"XP Gain","sr":22,"t":-1,"w":0,"note":"","l":20,"o":15,"f":"×1.05 XP Gain","c1":"250","c1r":250,"c1t":"250","m":"×2 XP Gain","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+5% XP Gain × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 XP Gain","n":[[1,0.05,2,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Valor Mark","g":"Economy","s":"Valor Mark","sr":23,"t":-1,"w":0,"note":"","l":20,"o":16,"f":"×1.025 Valor Mark","c1":"250","c1r":250,"c1t":"250","m":"×1.5 Valor Mark","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","+2.5% Valor Mark × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"×\u0001 Valor Mark","n":[[1,0.025,3,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"vault","n":"Talent Point Drop Chance","g":"Economy","s":"Talent Point Drop Chance","sr":24,"t":-1,"w":0,"note":"","l":20,"o":17,"f":"Boss +0.25%","c1":"250","c1r":250,"c1t":"250","m":"Boss +5%","ct":"25.61K","ctr":25610,"ctt":"25,610","fx":[["Gives at level L","Boss +0.25% × L"],["Price of level L","250 × 1.15^(L − 1), rounded"]],"b":{"t":"Boss +\u0001%","n":[[0,0.25,2,false]]},"c":{"a":250,"g":1.15}},
+{"sys":"relics","n":"Signal Array","g":"Core","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":12,"o":0,"f":"+4 Signal Cache claims a day","c1":"6","c1r":6,"c1t":"6","m":"+48 Signal Cache claims a day","ct":"556","ctr":556,"ctt":"556","fx":[["Gives at level L","+4 Signal Cache claims a day × L"],["Price of level L","Set level by level: 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91, 105"]],"b":{"t":"+\u0001 Signal Cache claims a day","n":[[0,4,0,false]]},"c":[6,10,15,21,28,36,45,55,66,78,91,105]},
+{"sys":"relics","n":"Automated Relay","g":"Core","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":1,"f":"Claims the Signal Cache while you play","c1":"60","c1r":60,"c1t":"60","m":"Claims the Signal Cache while you play","ct":"60","ctr":60,"ctt":"60","fx":[["Gives at level L","Claims the Signal Cache while you play"],["Price of level L","60"]],"b":["Claims the Signal Cache while you play"],"c":[60]},
+{"sys":"relics","n":"Relic Hardpoint","g":"Core","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":2,"o":2,"f":"+1 Weapon Slot","c1":"75","c1r":75,"c1t":"75","m":"+2 Weapon Slots","ct":"225","ctr":225,"ctt":"225","fx":[["Gives at level L","+1 Weapon Slot × L"],["Price of level L","75 × 2^(L − 1), rounded"]],"b":["+1 Weapon Slot","+2 Weapon Slots"],"c":[75,150]},
+{"sys":"relics","n":"Relic Foundation","g":"Core","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":3,"f":"+1 Tower Slot","c1":"200","c1r":200,"c1t":"200","m":"+1 Tower Slot","ct":"200","ctr":200,"ctt":"200","fx":[["Gives at level L","+1 Tower Slot"],["Price of level L","200"]],"b":["+1 Tower Slot"],"c":[200]},
+{"sys":"relics","n":"Max Health","g":"Defense","s":"Max Health","sr":0,"t":8,"w":10,"note":"With the relics","l":50,"o":4,"f":"×1.1 Max Health","c1":"3","c1r":3,"c1t":"3","m":"×6 Max Health","ct":"3492","ctr":3492,"ctt":"3,492","fx":[["Gives at level L","+10% Max Health × L"],["Price of level L","3 × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Max Health","n":[[1,0.1,1,false]]},"c":{"a":3,"g":1.1}},
+{"sys":"relics","n":"Health Regen","g":"Defense","s":"Health Regen","sr":1,"t":8,"w":10,"note":"With the relics","l":50,"o":5,"f":"×1.15 Health Regen","c1":"3","c1r":3,"c1t":"3","m":"×8.5 Health Regen","ct":"3492","ctr":3492,"ctt":"3,492","fx":[["Gives at level L","+15% Health Regen × L"],["Price of level L","3 × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Health Regen","n":[[1,0.15,2,false]]},"c":{"a":3,"g":1.1}},
+{"sys":"relics","n":"Deflection","g":"Defense","s":"Deflection","sr":2,"t":8,"w":10,"note":"With the relics","l":20,"o":6,"f":"+1.25% Deflection","c1":"6","c1r":6,"c1t":"6","m":"+25% Deflection","ct":"613","ctr":613,"ctt":"613","fx":[["Gives at level L","+1.25% Deflection × L"],["Price of level L","6 × 1.15^(L − 1), rounded"]],"b":{"t":"+\u0001% Deflection","n":[[0,1.25,2,false]]},"c":{"a":6,"g":1.15}},
+{"sys":"relics","n":"Block","g":"Defense","s":"Block","sr":3,"t":8,"w":10,"note":"With the relics","l":10,"o":7,"f":"+1 (+0.99%)","c1":"10","c1r":10,"c1t":"10","m":"+10 (+9.09%)","ct":"260","ctr":260,"ctt":"260","fx":[["Gives at level L","+1 (+0.99%) × L"],["Price of level L","10 × 1.2^(L − 1), rounded"]],"b":["+1 (+0.99%)","+2 (+1.96%)","+3 (+2.91%)","+4 (+3.84%)","+5 (+4.76%)","+6 (+5.66%)","+7 (+6.54%)","+8 (+7.4%)","+9 (+8.25%)","+10 (+9.09%)"],"c":{"a":10,"g":1.2}},
+{"sys":"relics","n":"Resistance","g":"Defense","s":"Resistance","sr":4,"t":8,"w":10,"note":"With the relics","l":40,"o":8,"f":"+2.5 (+2.43%)","c1":"4","c1r":4,"c1t":"4","m":"+100 (+50%)","ct":"1769","ctr":1769,"ctt":"1,769","fx":[["Gives at level L","+2.5 (+2.43%) × L"],["Price of level L","4 × 1.1^(L − 1), rounded"]],"b":["+2.5 (+2.43%)","+5 (+4.76%)","+7.5 (+6.97%)","+10 (+9.09%)","+12.5 (+11.11%)","+15 (+13.04%)","+17.5 (+14.89%)","+20 (+16.66%)","+22.5 (+18.36%)","+25 (+20%)","+27.5 (+21.56%)","+30 (+23.07%)","+32.5 (+24.52%)","+35 (+25.92%)","+37.5 (+27.27%)","+40 (+28.57%)","+42.5 (+29.82%)","+45 (+31.03%)","+47.5 (+32.2%)","+50 (+33.33%)","+52.5 (+34.42%)","+55 (+35.48%)","+57.5 (+36.5%)","+60 (+37.5%)","+62.5 (+38.46%)","+65 (+39.39%)","+67.5 (+40.29%)","+70 (+41.17%)","+72.5 (+42.02%)","+75 (+42.85%)","+77.5 (+43.66%)","+80 (+44.44%)","+82.5 (+45.2%)","+85 (+45.94%)","+87.5 (+46.66%)","+90 (+47.36%)","+92.5 (+48.05%)","+95 (+48.71%)","+97.5 (+49.36%)","+100 (+50%)"],"c":{"a":4,"g":1.1}},
+{"sys":"relics","n":"Damage","g":"Offense","s":"Damage","sr":5,"t":8,"w":10,"note":"With the relics","l":50,"o":9,"f":"×1.1 Damage","c1":"3","c1r":3,"c1t":"3","m":"×6 Damage","ct":"3492","ctr":3492,"ctt":"3,492","fx":[["Gives at level L","+10% Damage × L"],["Price of level L","3 × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Damage","n":[[1,0.1,1,false]]},"c":{"a":3,"g":1.1}},
+{"sys":"relics","n":"Attack Speed","g":"Offense","s":"Attack Speed","sr":6,"t":8,"w":10,"note":"With the relics","l":20,"o":10,"f":"×1.02 Attack Speed","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Attack Speed","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Attack Speed × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Attack Speed","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Projectile Speed","g":"Offense","s":"Projectile Speed","sr":7,"t":8,"w":10,"note":"With the relics","l":20,"o":11,"f":"×1.02 Projectile Speed","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Projectile Speed","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Projectile Speed × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Projectile Speed","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Range","g":"Offense","s":"Range","sr":8,"t":8,"w":10,"note":"With the relics","l":20,"o":12,"f":"×1.02 Range","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Range","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Range × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Range","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"DoT Damage","g":"Offense","s":"DoT Damage","sr":9,"t":8,"w":10,"note":"With the relics","l":20,"o":13,"f":"×1.02 DoT Damage","c1":"10","c1r":10,"c1t":"10","m":"×1.4 DoT Damage","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% DoT Damage × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 DoT Damage","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"DoT Duration","g":"Offense","s":"DoT Duration","sr":10,"t":8,"w":10,"note":"With the relics","l":10,"o":14,"f":"×1.05 DoT Duration","c1":"10","c1r":10,"c1t":"10","m":"×1.5 DoT Duration","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% DoT Duration × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 DoT Duration","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Bounce Range","g":"Offense","s":"Bounce Range","sr":11,"t":8,"w":10,"note":"With the relics","l":20,"o":15,"f":"×1.02 Bounce Range","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Bounce Range","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Bounce Range × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Bounce Range","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Hit Width","g":"Offense","s":"Hit Width","sr":12,"t":8,"w":10,"note":"With the relics","l":20,"o":16,"f":"×1.02 Hit Width","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Hit Width","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Hit Width × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Hit Width","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Cone Width","g":"Offense","s":"Cone Width","sr":13,"t":8,"w":10,"note":"With the relics","l":20,"o":17,"f":"×1.02 Cone Width","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Cone Width","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Cone Width × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Cone Width","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Blast Radius","g":"Offense","s":"Blast Radius","sr":14,"t":8,"w":10,"note":"With the relics","l":20,"o":18,"f":"×1.02 Blast Radius","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Blast Radius","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Blast Radius × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Blast Radius","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Drone Speed","g":"Drones","s":"Drone Speed","sr":15,"t":8,"w":10,"note":"With the relics","l":10,"o":19,"f":"×1.05 Drone Speed","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Drone Speed","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Drone Speed × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Drone Speed","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Drone Orbit","g":"Drones","s":"Drone Orbit","sr":16,"t":8,"w":10,"note":"With the relics","l":10,"o":20,"f":"×1.05 Drone Orbit","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Drone Orbit","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Drone Orbit × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Drone Orbit","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Drone Cooldown","g":"Drones","s":"Drone Cooldown","sr":17,"t":8,"w":10,"note":"With the relics","l":10,"o":21,"f":"×0.96 Drone Cooldown","c1":"10","c1r":10,"c1t":"10","m":"×0.6 Drone Cooldown","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","-4% Drone Cooldown × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Drone Cooldown","n":[[1,-0.04,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Phoenix Recharge","g":"Drones","s":"Phoenix Recharge","sr":18,"t":8,"w":10,"note":"With the relics","l":5,"o":22,"f":"+10 (-9.09%) Phoenix Recharge Rating","c1":"20","c1r":20,"c1t":"20","m":"+50 (-33.33%) Phoenix Recharge Rating","ct":"400","ctr":400,"ctt":"400","fx":[["Gives at level L","+10 (-9.09%) Phoenix Recharge Rating × L"],["Price of level L","Set level by level: 20, 40, 70, 110, 160"]],"b":["+10 (-9.09%) Phoenix Recharge Rating","+20 (-16.66%) Phoenix Recharge Rating","+30 (-23.07%) Phoenix Recharge Rating","+40 (-28.57%) Phoenix Recharge Rating","+50 (-33.33%) Phoenix Recharge Rating"],"c":[20,40,70,110,160]},
+{"sys":"relics","n":"Extra Prospector Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":23,"f":"+1 Prospector Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Prospector Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Prospector Drone"],["Price of level L","250"]],"b":["+1 Prospector Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Salvage Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":24,"f":"+1 Salvage Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Salvage Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Salvage Drone"],["Price of level L","250"]],"b":["+1 Salvage Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Strike Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":25,"f":"+1 Strike Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Strike Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Strike Drone"],["Price of level L","250"]],"b":["+1 Strike Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Execution Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":26,"f":"+1 Execution Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Execution Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Execution Drone"],["Price of level L","250"]],"b":["+1 Execution Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Repair Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":27,"f":"+1 Repair Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Repair Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Repair Drone"],["Price of level L","250"]],"b":["+1 Repair Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Phoenix Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":28,"f":"+1 Phoenix Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Phoenix Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Phoenix Drone"],["Price of level L","250"]],"b":["+1 Phoenix Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Stasis Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":29,"f":"+1 Stasis Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Stasis Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Stasis Drone"],["Price of level L","250"]],"b":["+1 Stasis Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Silencer Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":60,"note":"With Silencer Drone","l":1,"o":30,"f":"+1 Silencer Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Silencer Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Silencer Drone"],["Price of level L","250"]],"b":["+1 Silencer Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Blight Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":31,"f":"+1 Blight Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Blight Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Blight Drone"],["Price of level L","250"]],"b":["+1 Blight Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Siphon Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":32,"f":"+1 Siphon Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Siphon Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Siphon Drone"],["Price of level L","250"]],"b":["+1 Siphon Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Repulsor Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":150,"note":"With Repulsor Drone","l":1,"o":33,"f":"+1 Repulsor Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Repulsor Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Repulsor Drone"],["Price of level L","250"]],"b":["+1 Repulsor Drone"],"c":[250]},
+{"sys":"relics","n":"Extra Scholar Drone","g":"Drone Fleets","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":1,"o":34,"f":"+1 Scholar Drone","c1":"250","c1r":250,"c1t":"250","m":"+1 Scholar Drone","ct":"250","ctr":250,"ctt":"250","fx":[["Gives at level L","+1 Scholar Drone"],["Price of level L","250"]],"b":["+1 Scholar Drone"],"c":[250]},
+{"sys":"relics","n":"Coin Gain","g":"Economy","s":"Coin Gain","sr":20,"t":8,"w":10,"note":"With the relics","l":50,"o":35,"f":"×1.04 Coin Gain","c1":"3","c1r":3,"c1t":"3","m":"×3 Coin Gain","ct":"3492","ctr":3492,"ctt":"3,492","fx":[["Gives at level L","+4% Coin Gain × L"],["Price of level L","3 × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Coin Gain","n":[[1,0.04,2,false]]},"c":{"a":3,"g":1.1}},
+{"sys":"relics","n":"Bounty Mark","g":"Economy","s":"Bounty Mark","sr":21,"t":8,"w":10,"note":"With the relics","l":50,"o":36,"f":"×1.04 Bounty Mark","c1":"3","c1r":3,"c1t":"3","m":"×3 Bounty Mark","ct":"3492","ctr":3492,"ctt":"3,492","fx":[["Gives at level L","+4% Bounty Mark × L"],["Price of level L","3 × 1.1^(L − 1), rounded"]],"b":{"t":"×\u0001 Bounty Mark","n":[[1,0.04,2,false]]},"c":{"a":3,"g":1.1}},
+{"sys":"relics","n":"XP Gain","g":"Economy","s":"XP Gain","sr":22,"t":8,"w":10,"note":"With the relics","l":25,"o":37,"f":"×1.05 XP Gain","c1":"5","c1r":5,"c1t":"5","m":"×2.25 XP Gain","ct":"666","ctr":666,"ctt":"666","fx":[["Gives at level L","+5% XP Gain × L"],["Price of level L","5 × 1.12^(L − 1), rounded"]],"b":{"t":"×\u0001 XP Gain","n":[[1,0.05,2,false]]},"c":{"a":5,"g":1.12}},
+{"sys":"relics","n":"Valor Mark","g":"Economy","s":"Valor Mark","sr":23,"t":8,"w":10,"note":"With the relics","l":25,"o":38,"f":"×1.02 Valor Mark","c1":"5","c1r":5,"c1t":"5","m":"×1.5 Valor Mark","ct":"666","ctr":666,"ctt":"666","fx":[["Gives at level L","+2% Valor Mark × L"],["Price of level L","5 × 1.12^(L − 1), rounded"]],"b":{"t":"×\u0001 Valor Mark","n":[[1,0.02,2,false]]},"c":{"a":5,"g":1.12}},
+{"sys":"relics","n":"Talent Point Drop Chance","g":"Economy","s":"Talent Point Drop Chance","sr":24,"t":8,"w":10,"note":"With the relics","l":30,"o":39,"f":"Boss +0.25%","c1":"5","c1r":5,"c1t":"5","m":"Boss +7.5%","ct":"1206","ctr":1206,"ctt":"1,206","fx":[["Gives at level L","Boss +0.25% × L"],["Price of level L","5 × 1.12^(L − 1), rounded"]],"b":{"t":"Boss +\u0001%","n":[[0,0.25,2,false]]},"c":{"a":5,"g":1.12}},
+{"sys":"relics","n":"Knockback","g":"Debuffs","s":"Knockback","sr":25,"t":8,"w":10,"note":"With the relics","l":20,"o":40,"f":"×1.03 Knockback","c1":"10","c1r":10,"c1t":"10","m":"×1.6 Knockback","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+3% Knockback × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Knockback","n":[[1,0.03,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Slow","g":"Debuffs","s":"Slow","sr":26,"t":8,"w":10,"note":"With the relics","l":20,"o":41,"f":"×1.005 Slow","c1":"10","c1r":10,"c1t":"10","m":"×1.1 Slow","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+0.5% Slow × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Slow","n":[[1,0.005,3,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Slow Duration","g":"Debuffs","s":"Slow Duration","sr":27,"t":8,"w":10,"note":"With the relics","l":10,"o":42,"f":"×1.05 Slow Duration","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Slow Duration","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Slow Duration × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Slow Duration","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Weaken","g":"Debuffs","s":"Weaken","sr":28,"t":8,"w":10,"note":"With the relics","l":20,"o":43,"f":"×1.01 Weaken","c1":"10","c1r":10,"c1t":"10","m":"×1.2 Weaken","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+1% Weaken × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Weaken","n":[[1,0.01,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Weaken Duration","g":"Debuffs","s":"Weaken Duration","sr":29,"t":8,"w":10,"note":"With the relics","l":10,"o":44,"f":"×1.05 Weaken Duration","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Weaken Duration","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Weaken Duration × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Weaken Duration","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Attack Slow","g":"Debuffs","s":"Attack Slow","sr":30,"t":8,"w":10,"note":"With the relics","l":20,"o":45,"f":"×1.01 Attack Slow","c1":"10","c1r":10,"c1t":"10","m":"×1.2 Attack Slow","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+1% Attack Slow × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Attack Slow","n":[[1,0.01,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Attack Slow Duration","g":"Debuffs","s":"Attack Slow Duration","sr":31,"t":8,"w":10,"note":"With the relics","l":10,"o":46,"f":"×1.05 Attack Slow Duration","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Attack Slow Duration","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Attack Slow Duration × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Attack Slow Duration","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Heal Block","g":"Debuffs","s":"Heal Block","sr":32,"t":8,"w":10,"note":"With the relics","l":20,"o":47,"f":"×1.005 Heal Block","c1":"10","c1r":10,"c1t":"10","m":"×1.1 Heal Block","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+0.5% Heal Block × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Heal Block","n":[[1,0.005,3,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Heal Block Duration","g":"Debuffs","s":"Heal Block Duration","sr":33,"t":8,"w":10,"note":"With the relics","l":10,"o":48,"f":"×1.05 Heal Block Duration","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Heal Block Duration","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Heal Block Duration × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Heal Block Duration","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Vulnerable","g":"Debuffs","s":"Vulnerable","sr":34,"t":8,"w":10,"note":"With the relics","l":20,"o":49,"f":"×1.01 Vulnerable","c1":"10","c1r":10,"c1t":"10","m":"×1.2 Vulnerable","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+1% Vulnerable × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Vulnerable","n":[[1,0.01,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Vulnerable Duration","g":"Debuffs","s":"Vulnerable Duration","sr":35,"t":8,"w":10,"note":"With the relics","l":10,"o":50,"f":"×1.05 Vulnerable Duration","c1":"10","c1r":10,"c1t":"10","m":"×1.5 Vulnerable Duration","ct":"1150","ctr":1150,"ctt":"1,150","fx":[["Gives at level L","+5% Vulnerable Duration × L"],["Price of level L","Set level by level: 10, 20, 35, 55, 80, 110, 145, 185, 230, 280"]],"b":{"t":"×\u0001 Vulnerable Duration","n":[[1,0.05,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280]},
+{"sys":"relics","n":"Leech Potency","g":"Buffs","s":"Leech Potency","sr":38,"t":8,"w":10,"note":"With the relics","l":20,"o":51,"f":"×1.02 Leech Potency","c1":"10","c1r":10,"c1t":"10","m":"×1.4 Leech Potency","ct":"7800","ctr":7800,"ctt":"7,800","fx":[["Gives at level L","+2% Leech Potency × L"],["Price of level L","Set level by level: see the level list below"]],"b":{"t":"×\u0001 Leech Potency","n":[[1,0.02,2,false]]},"c":[10,20,35,55,80,110,145,185,230,280,335,395,460,530,605,685,770,860,955,1055]},
+{"sys":"relics","n":"Overflow Ward","g":"Buffs","s":"","sr":-1,"t":8,"w":10,"note":"With the relics","l":10,"o":52,"f":"+2.5% Barrier Cap","c1":"6","c1r":6,"c1t":"6","m":"+25% Barrier Cap","ct":"423","ctr":423,"ctt":"423","fx":[["Gives at level L","+2.5% Barrier Cap × L"],["Price of level L","Set level by level: 6, 10, 15, 22, 30, 40, 52, 66, 82, 100"]],"b":{"t":"+\u0001% Barrier Cap","n":[[0,2.5,1,false]]},"c":[6,10,15,22,30,40,52,66,82,100]}
+]};
+const ROWS = DATA.rows || [];
+const SYSTEM_NAMES = { research: "Research", augments: "Augment", vault: "Vault", relics: "Relic" };
+const SYSTEM_ORDER = { research: 0, augments: 1, vault: 2, relics: 3 };
+
+const tierName = t => (t === -1 ? "Start" : t === -2 ? "Legacy" : "A" + t);
+const tierSort = t => (t === -2 ? 99 : t);
+const unlockText = r => (r.t === -1 ? "From the start" : r.t === -2 ? "From a legacy" : `A${r.t} · wave ${r.w}`);
+
+const name = (label, sub) => ({
+  key: "n", label, type: "text",
+  draw(r, td) {
+    td.className = "name";
+    const open = document.createElement("button");
+    open.className = "open";
+    open.type = "button";
+    open.textContent = r.n;
+    td.append(open);
+    note(td, sub(r));
+  },
+});
+const opens = { key: "unlock", label: "Opens", draw(r, td) { td.className = "when"; td.textContent = unlockText(r); note(td, r.note); } };
+const levels = { key: "l", label: "Levels", draw(r, td) { td.className = "num"; td.textContent = r.l; } };
+const text = (key, label, start) => ({ key, label, start, type: "text", draw(r, td) { td.className = "bonus" + (start ? " start" : ""); td.textContent = r[key] || "—"; } });
+const amount = (textKey, rawKey, label, titleKey, start) => ({
+  key: rawKey, label, start,
+  draw(r, td) {
+    td.className = "num" + (start ? " start" : "");
+    td.textContent = r[textKey] || "—";
+    const title = titleKey ? r[titleKey] : r[rawKey] != null ? r[rawKey].toExponential(2) : "";
+    if (title) td.title = title;
+  },
+});
+const statCol = { key: "s", label: "Stat", type: "stat", draw(r, td) { td.className = "name"; td.textContent = r.s; } };
+
+const TABS = {
+  research: {
+    label: "Research", noun: "research", rows: r => r.sys === "research",
+    lead: "Every research, when it opens, what its first level gives and costs, and what it takes to finish. Pick a tier to see only what opens there, or a research to see each of its levels.",
+    foot: "Times are before Temporal Flux. Costs use the game's own number notation; hover one for the exact figure. A5 · wave 900 opens on reaching wave 900 at ascension 5.",
+    bands: [["", 3], ["First level", 3, true], ["To max", 3, true]],
+    columns: [name("Research", r => r.g), opens, levels, text("f", "Bonus", true), amount("c1", "c1r", "Cost"), amount("t1", "t1r", "Time"),
+      text("m", "Bonus", true), amount("ct", "ctr", "Cost"), amount("tt", "ttr", "Time")],
+    steps: () => [["Research levels", "", ["Level", "Bonus", "Cost", "Time", "Cost so far", "Time so far"], Levels.steps, true]],
+  },
+  augments: {
+    label: "Augments", noun: "augments", rows: r => r.sys === "augments",
+    lead: "Every augment, when it shows on the Augments page, what one level adds, how fast its price grows, and what it costs to reach the cap. Pick an augment for its level ladder.",
+    foot: "Augments are bought with coins and kept per loadout preset. Most add the same share of their stat each level; the core ones multiply their whole bonus each level, doubling it every so many levels, shown as ×. A weapon augment shows once a weapon that has its stat is unlocked; From a legacy means only legacy weapons carry it.",
+    bands: [["", 3], ["Each level", 2, true], ["First level", 2, true], ["At the cap", 2, true]],
+    columns: [name("Augment", r => r.g), opens, levels, text("pl", "Gives", true),
+      { key: "cg", label: "Price", draw(r, td) { td.className = "num"; td.textContent = r.cg || "—"; } },
+      text("f", "Bonus", true), amount("c1", "c1r", "Cost", "c1t"), text("m", "Bonus", true), amount("ct", "ctr", "Cost", "ctt")],
+    steps: () => [["Levels", "A selection of levels up to the cap.", ["Level", "Bonus", "Cost", "Cost so far"], Levels.steps, true]],
+  },
+  vault: {
+    label: "Vault", noun: "Vault upgrades", rows: r => r.sys === "vault",
+    lead: "Every Vault upgrade, what its first level gives, and the Echoes it takes to finish. Everything in the Vault is on sale from the start; pick one to see each of its levels.",
+    foot: "Prices are in Echoes. Vault levels are locked while a run is in progress.",
+    bands: [["", 2], ["First level", 2, true], ["To max", 2, true]],
+    columns: [name("Upgrade", r => r.g), levels, text("f", "Bonus", true), amount("c1", "c1r", "Echoes"), text("m", "Bonus", true), amount("ct", "ctr", "Echoes")],
+    steps: () => [["Levels", "", ["Level", "Bonus", "Echoes", "Echoes so far"], Levels.steps, true]],
+  },
+  relics: {
+    label: "Relics", noun: "relic upgrades", rows: r => r.sys === "relics",
+    lead: "Every relic upgrade, when it opens, what its first level gives, and the Relics it takes to finish. Drone upgrades are grouped by drone and open once both the relics and that drone have.",
+    foot: "Prices are in Relics, paid by killing a summoned Harbinger.",
+    bands: [["", 3], ["First level", 2, true], ["To max", 2, true]],
+    columns: [name("Upgrade", r => r.g), opens, levels, text("f", "Bonus", true), amount("c1", "c1r", "Relics"), text("m", "Bonus", true), amount("ct", "ctr", "Relics")],
+    steps: () => [["Levels", "", ["Level", "Bonus", "Relics", "Relics so far"], Levels.steps, true]],
+  },
+  "by-stat": {
+    label: "By stat", noun: "upgrades on a stat", rows: r => r.s && r.sr >= 0, defaultSort: "s", groupBy: "s",
+    lead: "Every research, augment, Vault and relic upgrade that raises a stat, side by side, in the order the game's pages list stats. Pick a stat to see everything that raises it.",
+    foot: () => ["Drone upgrades from the relics are listed once per drone.", DATA.byStatNote].filter(Boolean).join(" "),
+    bands: [["", 4], ["First level", 1, true], ["To max", 1, true]],
+    columns: [statCol, name("Upgrade", r => `${SYSTEM_NAMES[r.sys]} · ${r.g}`), opens, levels, text("f", "Bonus", true), text("m", "Bonus", true)],
+    steps: r => TABS[r.sys].steps(r),
+  },
+};
+
+const state = { tab: "research", tier: null, group: "", search: "", sort: "unlock", dir: 1 };
+const tab = () => TABS[state.tab];
+const tabRows = () => ROWS.filter(tab().rows);
+
+function note(td, text) {
+  if (!text) return;
+  const small = document.createElement("small");
+  small.textContent = text;
+  td.append(small);
+}
+
+function compare(a, b) {
+  if (state.sort === "unlock") return tierSort(a.t) - tierSort(b.t) || a.w - b.w || a.o - b.o;
+  if (state.sort === "s") return a.sr - b.sr || SYSTEM_ORDER[a.sys] - SYSTEM_ORDER[b.sys] || tierSort(a.t) - tierSort(b.t) || a.o - b.o;
+  const x = a[state.sort], y = b[state.sort];
+  if (x == null && y == null) return 0;
+  if (x == null) return 1;
+  if (y == null) return -1;
+  return typeof x === "number" ? x - y : String(x).localeCompare(String(y));
+}
+
+function cell(tr, text, className) {
+  const td = document.createElement("td");
+  td.textContent = text;
+  if (className) td.className = className;
+  tr.append(td);
+  return td;
+}
+
+function openLevels(r) {
+  document.getElementById("levels-name").textContent = r.n;
+  document.getElementById("levels-when").textContent =
+    [SYSTEM_NAMES[r.sys], r.g, unlockText(r), r.note, `${r.l} ${r.l === 1 ? "level" : "levels"}`].filter(Boolean).join(" · ");
+  const host = document.getElementById("levels-steps");
+  host.replaceChildren();
+  if (r.fx && r.fx.length) {
+    const h = document.createElement("h3");
+    h.textContent = "Formulas";
+    const p = document.createElement("p");
+    p.className = "sub";
+    p.textContent = "L is the level: the level bought for a price or time, the levels owned for what it gives.";
+    const list = document.createElement("dl");
+    list.className = "formulas";
+    for (const [name, formula] of r.fx) {
+      const dt = document.createElement("dt");
+      dt.textContent = name;
+      const dd = document.createElement("dd");
+      dd.textContent = formula;
+      list.append(dt, dd);
+    }
+    host.append(h, p, list);
+  }
+  for (const [title, sub, heads, rowsOf, lastIsFinal] of TABS[r.sys].steps(r)) {
+    const h = document.createElement("h3");
+    h.textContent = title;
+    host.append(h);
+    if (sub) {
+      const p = document.createElement("p");
+      p.className = "sub";
+      p.textContent = sub;
+      host.append(p);
+    }
+    const table = document.createElement("table");
+    const head = table.createTHead().insertRow();
+    heads.forEach((label, i) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      if (i === 0) th.className = "lvl";
+      head.append(th);
+    });
+    const body = table.createTBody();
+    const steps = rowsOf(r);
+    steps.forEach((step, index) => {
+      const tr = body.insertRow();
+      if (lastIsFinal && index === steps.length - 1) tr.className = "final";
+      cell(tr, step[0], "lvl");
+      cell(tr, step[1], "step-bonus");
+      step.slice(2).forEach(value => cell(tr, value));
+    });
+    host.append(table);
+  }
+  const dialog = document.getElementById("levels");
+  dialog.showModal();
+  host.scrollTop = 0;
+}
+
+function render() {
+  const words = state.search.toLowerCase();
+  const groupKey = tab().groupBy || "g";
+  const all = tabRows();
+  const shown = all.filter(r =>
+    (state.tier === null || r.t === state.tier) &&
+    (!state.group || r[groupKey] === state.group) &&
+    (!words || `${r.n} ${r.g} ${r.s} ${r.f} ${r.m} ${r.note || ""}`.toLowerCase().includes(words)));
+  shown.sort((a, b) => compare(a, b) * state.dir);
+
+  const body = document.getElementById("rows");
+  body.replaceChildren();
+  for (const r of shown) {
+    const tr = document.createElement("tr");
+    for (const column of tab().columns) {
+      const td = document.createElement("td");
+      column.draw(r, td);
+      tr.append(td);
+    }
+    tr.addEventListener("click", () => openLevels(r));
+    body.append(tr);
+  }
+  document.getElementById("empty").hidden = shown.length > 0;
+  document.getElementById("count").textContent = `${shown.length} of ${all.length} ${tab().noun}`;
+
+  document.querySelectorAll("#tiers button").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.tier) === state.tier)));
+  document.querySelectorAll("#head th").forEach(th => {
+    if (th.dataset.key === state.sort) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+    else th.removeAttribute("aria-sort");
+  });
+}
+
+function buildTiers() {
+  const counts = new Map();
+  for (const r of tabRows()) counts.set(r.t, (counts.get(r.t) || 0) + 1);
+  const host = document.getElementById("tiers");
+  host.replaceChildren();
+  host.hidden = counts.size < 2;
+  const tiers = [-1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  if (counts.has(-2)) tiers.push(-2);
+  host.style.gridTemplateColumns = `repeat(${tiers.length}, minmax(0, 1fr))`;
+  const most = Math.max(1, ...counts.values());
+  for (const t of tiers) {
+    const count = counts.get(t) || 0;
+    const button = document.createElement("button");
+    button.className = "tier";
+    button.type = "button";
+    button.dataset.tier = t;
+    button.setAttribute("aria-label", `${tierName(t)}: ${count}`);
+    const well = document.createElement("div");
+    well.className = "well";
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.height = `${(count / most) * 100}%`;
+    well.append(bar);
+    const number = document.createElement("b");
+    number.textContent = count;
+    const label = document.createElement("span");
+    label.textContent = tierName(t);
+    button.append(well, number, label);
+    button.addEventListener("click", () => {
+      state.tier = state.tier === t ? null : t;
+      render();
+    });
+    host.append(button);
+  }
+}
+
+function buildHead() {
+  const bands = document.getElementById("bands");
+  bands.replaceChildren();
+  for (const [label, span, start] of tab().bands) {
+    const th = document.createElement("th");
+    th.colSpan = span;
+    th.textContent = label;
+    th.className = "band" + (start ? " start" : "");
+    bands.append(th);
+  }
+  const head = document.getElementById("head");
+  head.replaceChildren();
+  for (const column of tab().columns) {
+    const th = document.createElement("th");
+    th.dataset.key = column.key;
+    if (column.start) th.className = "start";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = column.label;
+    button.addEventListener("click", () => {
+      state.dir = state.sort === column.key ? -state.dir : 1;
+      state.sort = column.key;
+      render();
+    });
+    th.append(button);
+    head.append(th);
+  }
+}
+
+function buildGroups() {
+  const select = document.getElementById("group");
+  select.replaceChildren();
+  const groupKey = tab().groupBy || "g";
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = groupKey === "s" ? "All stats" : "All groups";
+  select.append(all);
+  const rows = tabRows();
+  if (groupKey === "s") rows.sort((a, b) => a.sr - b.sr);
+  for (const value of [...new Set(rows.map(r => r[groupKey]))]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    select.append(option);
+  }
+  select.value = state.group;
+}
+
+function buildSystems() {
+  const host = document.getElementById("systems");
+  for (const [id, config] of Object.entries(TABS)) {
+    const button = document.createElement("button");
+    button.className = "system";
+    button.type = "button";
+    button.role = "tab";
+    button.dataset.tab = id;
+    button.textContent = config.label;
+    const count = document.createElement("small");
+    count.textContent = ROWS.filter(config.rows).length;
+    button.append(count);
+    button.addEventListener("click", () => { location.hash = id; });
+    host.append(button);
+  }
+}
+
+function showTab(id) {
+  state.tab = TABS[id] ? id : "research";
+  state.tier = null;
+  state.group = "";
+  state.sort = tab().defaultSort || "unlock";
+  state.dir = 1;
+  document.querySelectorAll("#systems button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === state.tab)));
+  document.getElementById("lead").textContent = tab().lead;
+  const foot = tab().foot;
+  document.getElementById("foot").textContent = typeof foot === "function" ? foot() : foot;
+  buildTiers();
+  buildHead();
+  buildGroups();
+  render();
+}
+
+const dialog = document.getElementById("levels");
+document.getElementById("levels-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+document.getElementById("search").addEventListener("input", e => { state.search = e.target.value; render(); });
+document.getElementById("group").addEventListener("change", e => { state.group = e.target.value; render(); });
+window.addEventListener("hashchange", () => showTab(location.hash.slice(1)));
+
+buildSystems();
+showTab(location.hash.slice(1));
+</script>
+
+</body>
+</html>
