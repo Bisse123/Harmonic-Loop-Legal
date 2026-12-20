@@ -1,6 +1,6 @@
 # Harmonic-Loop-Legal
 
-The Harmonic Loop website, hosted on GitHub Pages at https://bisse123.github.io/Harmonic-Loop-Legal/.
+The Harmonic Loop website, hosted on GitHub Pages at https://playharmonicloop.com/ (`CNAME`).
 
 Pages serves `main`. Every export lands on `dev`; merging `dev` into `main` publishes it.
 

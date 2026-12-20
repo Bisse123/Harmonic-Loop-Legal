@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://playharmonicloop.com/sitemap.xml
