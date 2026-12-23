@@ -1,6 +1,6 @@
 # Harmonic Loop
 
-> Harmonic Loop is a free-to-play roguelite tower defense game for Android, iOS and PC: one defender at the center of the field, endless waves closing in, blessings that reshape every run, and a long climb through ascensions, talents, research and weekly tournaments.
+> Harmonic Loop is a free roguelite tower defense game for Android, iOS and PC with one defender. It stands in the middle of the map and can't move, enemies walk in from every side, and you arm it, pick blessings and see how many waves it lasts.
 
 Made by Eigenspace Studios. Community: https://discord.gg/uu37kWzzvQ
 
@@ -8,23 +8,19 @@ Made by Eigenspace Studios. Community: https://discord.gg/uu37kWzzvQ
 
 ### What kind of game is Harmonic Loop?
 
-Harmonic Loop is a roguelite tower defense game. You hold a single, stationary defender at the center of the field against endless waves of enemies. During a run you draft blessings and spend Overtones to power it up; between runs your coins, talent points and research make every next run reach further.
+Tower defense with a bit of roguelite and a lot of incremental. The defender shoots on its own. You decide what it carries, what it picks up during the run, and what to spend on afterwards.
 
-### When does Harmonic Loop come out, and on what?
+### When does it come out?
 
-Harmonic Loop is coming soon to Android (Google Play), iOS (App Store) and PC (Steam). Join the Discord to hear the moment it launches.
+Soon, on Android (Google Play), iOS (App Store) and PC (Steam). There is no date yet. Discord will hear first.
 
-### Is Harmonic Loop free?
+### Is it really free?
 
-Yes, it is free to play, with optional purchases. Ads are only on phones and tablets, and only play when you choose to watch one.
+Yes, with optional purchases. Ads are only on phones and tablets, and only play when you choose to watch one.
 
-### What games is Harmonic Loop like?
+### Which maps are there?
 
-If you enjoy tower defense where one tower holds the center, incremental games where the numbers keep climbing, and roguelites where every run starts fresh but your account keeps growing stronger, it is built for you.
-
-### How much is there to unlock?
-
-30 towers, 32 weapons and 12 drones to build a loadout from, 14 kinds of enemy across 6 battlefields, a talent tree, research, relics, an ascension ladder and a weekly tournament.
+The 6 on this page: Verdant Basin, Tidewater Shoals, Ashen Crater, Rustworks Yard, Frostbound Plateau and Void Expanse. They have a few secrets in them.
 
 ### Do I need to be online to play?
 
@@ -32,7 +28,7 @@ No. Harmonic Loop plays offline as a guest. Purchases, the weekly tournament, th
 
 ## Pages
 
-- [Home](https://playharmonicloop.com/): the game, its gameplay trailer, screenshots and field guide
+- [Home](https://playharmonicloop.com/): the game, its trailer, enemies, maps and common questions
 - [Upgrades](https://playharmonicloop.com/upgrades.html): every research, augment, Vault and relic upgrade, with costs
 - [Support](https://playharmonicloop.com/support.html): help, the FAQ and contact
 - [Privacy Policy](https://playharmonicloop.com/privacy-policy.html)
