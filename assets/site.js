@@ -1,74 +1,55 @@
 (function () {
   "use strict";
 
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   /**
-   * Fills a container with drifting glow particles in the game's palette.
-   * @param {HTMLElement|null} container Element to fill; nothing happens when null.
-   * @param {number} count How many particles to add; any positive whole number.
-   * @returns {void} Appends `count` span elements to the container.
+   * Walks the hero's enemies in on the defender, which shoots the nearest one in range at a steady pace.
+   * @param {HTMLElement|null} field The hero's field; nothing happens when null.
+   * @returns {void} Places every `.foe`, then keeps moving them unless reduced motion is asked for.
    */
-  function spawnMotes(container, count) {
-    if (!container || reduceMotion) return;
-    var colors = ["#38d6ff", "#ff9be6", "#f7c948", "#a77bff"];
-    for (var i = 0; i < count; i++) {
-      var mote = document.createElement("span");
-      mote.className = "mote";
-      mote.style.left = (Math.random() * 100).toFixed(2) + "%";
-      mote.style.top = (20 + Math.random() * 85).toFixed(2) + "%";
-      mote.style.setProperty("--size", (2 + Math.random() * 4).toFixed(1) + "px");
-      mote.style.setProperty("--color", colors[i % colors.length]);
-      mote.style.setProperty("--alpha", (0.35 + Math.random() * 0.55).toFixed(2));
-      mote.style.setProperty("--duration", (10 + Math.random() * 14).toFixed(1) + "s");
-      mote.style.setProperty("--delay", (-Math.random() * 20).toFixed(1) + "s");
-      mote.style.setProperty("--sway", (Math.random() * 80 - 40).toFixed(0) + "px");
-      container.appendChild(mote);
-    }
-  }
-
-  /**
-   * Fades in every `.reveal` element the first time it scrolls into view.
-   * @returns {void} Adds `is-visible` to each `.reveal` element as it appears.
-   */
-  function initReveal() {
-    var items = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      items.forEach(function (el) { el.classList.add("is-visible"); });
-      return;
-    }
-    var observer = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-    items.forEach(function (el) { observer.observe(el); });
-  }
-
-  /**
-   * Opens screenshots marked `data-full` in the page's `.lightbox` dialog.
-   * @returns {void} Wires click handlers on every `[data-full]` button; does nothing without a dialog.
-   */
-  function initLightbox() {
-    var dialog = document.querySelector(".lightbox");
-    if (!dialog || typeof dialog.showModal !== "function") return;
-    var img = dialog.querySelector("img");
-    var caption = dialog.querySelector(".lightbox-caption");
-
-    document.querySelectorAll("[data-full]").forEach(function (button) {
-      button.addEventListener("click", function () {
-        img.src = button.getAttribute("data-full");
-        img.alt = button.querySelector("img").alt;
-        caption.textContent = button.getAttribute("data-caption") || "";
-        dialog.showModal();
-      });
+  function initField(field) {
+    if (!field) return;
+    var svg = field.querySelector("svg");
+    var bolt = field.querySelector(".bolt");
+    var foes = Array.from(field.querySelectorAll(".foe"), function (el, i) {
+      return { el: el, angle: i * 2.4, distance: 210 + (i * 137) % 620, speed: el.src.indexOf("runner") >= 0 ? 52 : 22 };
     });
 
-    dialog.addEventListener("click", function (event) {
-      if (event.target === dialog || event.target.closest("[data-close]")) dialog.close();
-    });
+    function place(foe) {
+      var x = Math.cos(foe.angle) * foe.distance, y = Math.sin(foe.angle) * foe.distance;
+      foe.el.style.transform = "translate(" + x + "px," + y + "px) rotate(" + (foe.angle * 180 / Math.PI - 90) + "deg)";
+      foe.el.style.visibility = "visible";
+    }
+
+    function shoot(foe) {
+      var scale = 760 / svg.clientWidth;
+      bolt.setAttribute("x2", Math.cos(foe.angle) * foe.distance * scale);
+      bolt.setAttribute("y2", Math.sin(foe.angle) * foe.distance * scale);
+      foe.distance = 760 + Math.random() * 260;
+      foe.angle = Math.random() * Math.PI * 2;
+    }
+
+    foes.forEach(place);
+    if (!foes.length || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var last = 0, nextShot = 900, flash = 0;
+    function step(now) {
+      var seconds = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      foes.forEach(function (foe) { foe.distance -= foe.speed * seconds; });
+      if (now > nextShot) {
+        var nearest = foes.reduce(function (a, b) { return b.distance < a.distance ? b : a; });
+        if (nearest.distance < 330) {
+          shoot(nearest);
+          flash = 1;
+        }
+        nextShot = now + 750;
+      }
+      foes.forEach(place);
+      flash = Math.max(0, flash - seconds * 5);
+      bolt.style.opacity = flash;
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
   }
 
   /**
@@ -93,8 +74,6 @@
     document.querySelectorAll(".doc section[id]").forEach(function (s) { observer.observe(s); });
   }
 
-  spawnMotes(document.querySelector(".motes"), 36);
-  initReveal();
-  initLightbox();
+  initField(document.querySelector(".field"));
   initTocSpy();
 })();

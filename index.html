@@ -3,22 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Harmonic Loop - Roguelite Tower Defense | Hold the center. Climb the loop.</title>
-<meta name="description" content="Harmonic Loop is a free-to-play roguelite tower defense game for Android, iOS and PC: one defender at the center of the field, endless waves closing in, blessings that reshape every run, and a long climb through ascensions, talents, research and weekly tournaments.">
+<title>Harmonic Loop - Tower Defense with one defender</title>
+<meta name="description" content="Harmonic Loop is a free roguelite tower defense game for Android, iOS and PC with one defender. It stands in the middle of the map and can&#39;t move, enemies walk in from every side, and you arm it, pick blessings and see how many waves it lasts.">
 <link rel="canonical" href="https://playharmonicloop.com/">
 <meta property="og:site_name" content="Harmonic Loop">
-<meta property="og:title" content="Harmonic Loop - Roguelite Tower Defense | Hold the center. Climb the loop.">
-<meta property="og:description" content="Harmonic Loop is a free-to-play roguelite tower defense game for Android, iOS and PC: one defender at the center of the field, endless waves closing in, blessings that reshape every run, and a long climb through ascensions, talents, research and weekly tournaments.">
+<meta property="og:title" content="Harmonic Loop - Tower Defense with one defender">
+<meta property="og:description" content="Harmonic Loop is a free roguelite tower defense game for Android, iOS and PC with one defender. It stands in the middle of the map and can&#39;t move, enemies walk in from every side, and you arm it, pick blessings and see how many waves it lasts.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://playharmonicloop.com/">
 <meta property="og:image" content="https://playharmonicloop.com/assets/img/feature.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070a18">
+<meta name="theme-color" content="#3f6a3a">
 <link rel="icon" type="image/png" href="assets/img/app-icon.png">
 <link rel="apple-touch-icon" href="assets/img/app-icon.png">
-<link rel="preload" href="assets/img/backdrop.jpg" as="image">
-<script>document.documentElement.classList.add("js");</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Harmonic Loop","url":"https://playharmonicloop.com/","publisher":{"@type":"Organization","name":"Eigenspace Studios","url":"https://playharmonicloop.com/"}},{"@type":"VideoGame","name":"Harmonic Loop","url":"https://playharmonicloop.com/","description":"Harmonic Loop is a free-to-play roguelite tower defense game for Android, iOS and PC: one defender at the center of the field, endless waves closing in, blessings that reshape every run, and a long climb through ascensions, talents, research and weekly tournaments.","image":"https://playharmonicloop.com/assets/img/feature.jpg","genre":["Tower defense","Roguelite","Incremental","Strategy"],"gamePlatform":["Android","iOS","PC"],"operatingSystem":"Android, iOS, Windows","applicationCategory":"Game","playMode":"SinglePlayer","isAccessibleForFree":true,"author":{"@type":"Organization","name":"Eigenspace Studios","url":"https://playharmonicloop.com/"},"publisher":{"@type":"Organization","name":"Eigenspace Studios","url":"https://playharmonicloop.com/"},"sameAs":["https://discord.gg/uu37kWzzvQ"]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Harmonic Loop","url":"https://playharmonicloop.com/","publisher":{"@type":"Organization","name":"Eigenspace Studios","url":"https://playharmonicloop.com/"}},{"@type":"VideoGame","name":"Harmonic Loop","url":"https://playharmonicloop.com/","description":"Harmonic Loop is a free roguelite tower defense game for Android, iOS and PC with one defender. It stands in the middle of the map and can\u0027t move, enemies walk in from every side, and you arm it, pick blessings and see how many waves it lasts.","image":"https://playharmonicloop.com/assets/img/feature.jpg","genre":["Tower defense","Roguelite","Incremental","Strategy"],"gamePlatform":["Android","iOS","PC"],"operatingSystem":"Android, iOS, Windows","applicationCategory":"Game","playMode":"SinglePlayer","isAccessibleForFree":true,"author":{"@type":"Organization","name":"Eigenspace Studios","url":"https://playharmonicloop.com/"},"publisher":{"@type":"Organization","name":"Eigenspace Studios","url":"https://playharmonicloop.com/"},"sameAs":["https://discord.gg/uu37kWzzvQ"]}]}</script>
 <link rel="stylesheet" href="assets/site.css">
 <script src="assets/site.js" defer></script>
 </head>
@@ -26,401 +24,166 @@
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="wrap">
-<a class="brand" href="index.html" aria-label="Harmonic Loop home"><img src="assets/img/logo.png" alt="" width="36" height="36"><span>HARMONIC LOOP</span></a>
+<a class="brand" href="index.html" aria-label="Harmonic Loop home"><img src="assets/img/logo.png" alt="" width="38" height="38"><span>Harmonic Loop</span></a>
 <nav class="site-nav" aria-label="Main">
-<a href="index.html" aria-current="page">Home</a>
 <a href="upgrades.html">Upgrades</a>
-<a href="privacy-policy.html">Privacy</a>
-<a href="terms-of-service.html">Terms</a>
 <a href="support.html">Support</a>
+<a href="https://discord.gg/uu37kWzzvQ">Discord</a>
 </nav>
 </div>
 </header>
 <main id="main">
-<section class="hero">
-<div class="hero-bg" role="img" aria-label="A late-game run: the defender at the center of the field, its weapons&#39; fire cutting through the enemies closing in."></div>
-<div class="motes" aria-hidden="true"></div>
-<div class="wrap">
-<div class="hero-content">
-<img class="hero-logo" src="assets/img/logo.png" alt="" width="120" height="120">
-<p class="release-badge">Coming soon</p>
-<p class="eyebrow">Roguelite tower defense &middot; One defender &middot; Endless waves</p>
-<h1>Hold the center.<span class="accent">Climb the loop.</span></h1>
-<p class="lead">One defender stands in the middle of the field, and everything out there is coming for it. Arm it with weapons that spiral, chain and burn, power it up as you fight, and carry each run a little further than the last.</p>
-<div class="hero-actions">
-<a class="button button-primary" href="#gameplay">Watch gameplay</a>
-<a class="button button-ghost" href="#gallery">See screenshots</a>
+<section class="land meadow">
+<img class="prop" style="left:86%;top:4%;width:210px" src="assets/img/art/meadow-pond-1.webp" alt="" loading="lazy">
+<img class="prop" style="left:3%;top:9%;width:84px" src="assets/img/art/meadow-boulder-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:36%;top:14%;width:70px" src="assets/img/art/meadow-bush-1.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:50%;top:78%;width:76px" src="assets/img/art/meadow-flowers-1.webp" alt="" loading="lazy">
+<img class="prop" style="left:91%;top:72%;width:84px" src="assets/img/art/meadow-bush-3.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:22%;top:26%;width:66px" src="assets/img/art/meadow-flowers-2.webp" alt="" loading="lazy">
+<div class="field">
+<svg viewBox="-380 -380 760 760" aria-hidden="true"><circle r="160"/><circle r="265"/><circle r="372"/><line class="bolt"/></svg>
+<img class="dais" src="assets/img/art/meadow-dais.webp" alt="">
+<img class="tower" src="assets/img/art/thorned-citadel-prime.webp" alt="The defender from above, with enemies walking in from every side">
+<img class="foe" src="assets/img/art/grunt-drone.webp" alt="">
+<img class="foe" src="assets/img/art/runner.webp" alt="">
+<img class="foe" src="assets/img/art/grunt-drone.webp" alt="">
+<img class="foe" src="assets/img/art/swarm-bot.webp" alt="">
+<img class="foe" src="assets/img/art/tankling.webp" alt="">
+<img class="foe" src="assets/img/art/swarm-bot.webp" alt="">
+<img class="foe" src="assets/img/art/grunt-drone.webp" alt="">
+<img class="foe" src="assets/img/art/venom-spitter.webp" alt="">
+<img class="foe" src="assets/img/art/sharpshooter.webp" alt="">
+<img class="foe" src="assets/img/art/grunt-drone.webp" alt="">
+<img class="foe" src="assets/img/art/runner.webp" alt="">
+<img class="foe" src="assets/img/art/grunt-drone.webp" alt="">
+<img class="foe" src="assets/img/art/swarm-bot.webp" alt="">
+<img class="foe" src="assets/img/art/tankling.webp" alt="">
+<img class="foe" src="assets/img/art/swarm-bot.webp" alt="">
+<img class="foe" src="assets/img/art/grunt-drone.webp" alt="">
+<img class="foe" src="assets/img/art/venom-spitter.webp" alt="">
 </div>
-<ul class="stores" aria-label="Platforms">
-<li><span class="store"><strong>Android</strong><span>Google Play</span><em>Coming soon</em></span></li>
-<li><span class="store"><strong>iOS</strong><span>App Store</span><em>Coming soon</em></span></li>
-<li><span class="store"><strong>PC</strong><span>Steam</span><em>Coming soon</em></span></li>
-</ul>
+<div class="inner hero-text">
+<h1>Harmonic Loop</h1>
+<p>A tower defense game with one defender. It stands in the middle, it can't move, and everything on the map is walking towards it.</p>
+<p>Free. Coming to Android, iOS and PC.</p>
 </div>
-</div>
-<a class="scroll-cue" href="#the-run" aria-label="Scroll to the game"></a>
 </section>
-<div class="wrap">
-<div class="stats reveal">
-<div class="stat"><strong>6</strong><span>Battlefields</span></div>
-<div class="stat"><strong>30</strong><span>Towers</span></div>
-<div class="stat"><strong>32</strong><span>Weapons</span></div>
-<div class="stat"><strong>12</strong><span>Drones</span></div>
-<div class="stat"><strong>14</strong><span>Enemies</span></div>
-</div>
-</div>
-<section class="section" id="gameplay">
-<div class="wrap">
-<div class="section-head center reveal">
-<p class="eyebrow">Gameplay</p>
-<h2>See it played</h2>
-<p>Thirty seconds captured straight from the game: real runs, real waves, real menus.</p>
-</div>
-<figure class="trailer reveal">
-<video controls playsinline preload="none" poster="assets/video/trailer-poster.jpg" width="1280" height="720">
+<section class="land shoals" id="trailer">
+<img class="prop wide-only" style="right:2%;top:58px;width:140px" src="assets/img/art/shoals-sandbar-0.webp" alt="" loading="lazy">
+<img class="prop" style="left:1%;bottom:80px;width:110px" src="assets/img/art/shoals-kelp-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:40%;bottom:88px;width:64px" src="assets/img/art/shoals-starfish-0.webp" alt="" loading="lazy">
+<img class="prop" style="right:4%;bottom:90px;width:88px" src="assets/img/art/shoals-coral-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:62%;top:130px;width:80px" src="assets/img/art/shoals-reefrock-0.webp" alt="" loading="lazy">
+<div class="inner">
+<h2>Thirty seconds of it</h2>
+<video controls playsinline preload="none" poster="assets/img/backdrop.jpg" width="1280" height="720">
 <source src="assets/video/trailer.mp4" type="video/mp4">
-<a href="assets/video/trailer.mp4">Watch the Harmonic Loop gameplay trailer</a>
+<a href="assets/video/trailer.mp4">Watch the Harmonic Loop trailer</a>
 </video>
-<figcaption>Harmonic Loop gameplay trailer</figcaption>
-</figure>
+<p>The first run is a few grunts on a lawn. A lot of waves later it looks more like this.</p>
+<p><a class="button" href="https://www.youtube.com/watch?v=imZwjk6wniM">Watch the full trailer</a></p>
 </div>
 </section>
-<section class="section" id="the-run">
-<div class="wrap split">
-<div class="split-text reveal">
-<p class="eyebrow">The run</p>
-<h2>Everything closes in on the center</h2>
-<p>They pour in from the edges of the map. Grunt Drones first, rushing the defender with reckless courage and little else. Runners that dart across the grass before a weapon can draw a bead on them. Swarm Bots in clusters that conduct lightning terrifyingly well. Every tenth wave, something far bigger.</p>
-<p>Your defender never moves. It holds its ground and answers with everything it carries: chains of lightning, spirals of frost and gold, beams that cut a line through the dark. Kills pay coins, coins buy strength, and the waves keep getting heavier.</p>
-<ul class="callouts">
-<li><span><strong>6 battlefields</strong>: Verdant Basin, Tidewater Shoals, Ashen Crater, Rustworks Yard, Frostbound Plateau and Void Expanse.</span></li>
-<li><span><strong>Maps that are alive.</strong> Wind moves through the grass, creatures go about their business, and the fields keep secrets for anyone who looks closely.</span></li>
+<section class="land caldera">
+<img class="prop" style="right:-20px;top:52px;width:116px" src="assets/img/art/caldera-lavapool-0.webp" alt="" loading="lazy">
+<img class="prop" style="left:1%;bottom:90px;width:90px" src="assets/img/art/caldera-cindercone-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="right:22%;top:90px;width:80px" src="assets/img/art/caldera-basaltrock-0.webp" alt="" loading="lazy">
+<div class="inner">
+<h2>What's walking towards you</h2>
+<p>14 kinds of enemy. Every tenth wave brings a boss.</p>
+<ul class="enemies">
+<li><img src="assets/img/art/grunt-drone.webp" alt="" width="104" height="104" loading="lazy"><strong>Grunt Drone</strong>Comes first, comes often.</li>
+<li><img src="assets/img/art/runner.webp" alt="" width="104" height="104" loading="lazy"><strong>Runner</strong>Fast, no armor.</li>
+<li><img src="assets/img/art/tankling.webp" alt="" width="104" height="104" loading="lazy"><strong>Tankling</strong>Slow and very hard to kill.</li>
+<li><img src="assets/img/art/sharpshooter.webp" alt="" width="104" height="104" loading="lazy"><strong>Sharpshooter</strong>Stays back and shoots.</li>
+<li><img src="assets/img/art/swarm-bot.webp" alt="" width="104" height="104" loading="lazy"><strong>Swarm Bot</strong>Harmless alone. Never alone.</li>
+<li><img src="assets/img/art/ward-sentinel.webp" alt="" width="104" height="104" loading="lazy"><strong>Ward Sentinel</strong>Shrugs off knockback.</li>
+<li><img src="assets/img/art/venom-spitter.webp" alt="" width="104" height="104" loading="lazy"><strong>Venom Spitter</strong>Venom from a distance.</li>
+<li><img src="assets/img/art/healer-drone.webp" alt="" width="104" height="104" loading="lazy"><strong>Healer Drone</strong>Heals everything near it. Kill it first.</li>
+<li><img src="assets/img/art/reflector.webp" alt="" width="104" height="104" loading="lazy"><strong>Reflector</strong>Breaks into smaller copies of itself.</li>
+<li><img src="assets/img/art/overlord-juggernaut.webp" alt="" width="104" height="104" loading="lazy"><strong>Overlord Juggernaut</strong>Boss. Keeps walking.</li>
+<li><img src="assets/img/art/mother-matrix.webp" alt="" width="104" height="104" loading="lazy"><strong>Mother Matrix</strong>Boss. Hatches Swarm Bots.</li>
+<li><img src="assets/img/art/artillery-monarch.webp" alt="" width="104" height="104" loading="lazy"><strong>Artillery Monarch</strong>Boss. Shells you and blocks healing.</li>
+<li><img src="assets/img/art/phantom-shade.webp" alt="" width="104" height="104" loading="lazy"><strong>Phantom Shade</strong>Boss. Shakes off every debuff.</li>
+<li><img src="assets/img/art/harbinger.webp" alt="" width="104" height="104" loading="lazy"><strong>Harbinger</strong>Only turns up if you call it.</li>
 </ul>
 </div>
-<figure class="shot glow-cyan reveal">
-<button type="button" data-full="assets/img/screens/ways-to-fire.jpg" data-caption="Every way to fire, mixed into one loadout.">
-<img src="assets/img/screens/ways-to-fire.jpg" alt="The defender&#39;s weapons firing chains, bounces, waves and beams at the enemies around it." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-</div>
 </section>
-<section class="section">
-<div class="wrap split reverse">
-<div class="split-text reveal">
-<p class="eyebrow">During the run</p>
-<h2>Blessings turn a run into a storm</h2>
-<p>As the run goes on, the loop offers you blessings. Pick a card and it holds for the rest of the run, then the next offer arrives. Some sharpen what you already carry; others reward a loadout built around burn, poison or slow.</p>
-<p>Every kill and wave also pays <strong>Overtones</strong>, spent mid-fight on augment levels that last the run.</p>
-<p>Stack the right ones and the field fills with gold and violet. Every run starts again from nothing, so no two climbs ever look quite the same.</p>
-<p>And when the pressure gets too high, <strong>Second Wind</strong> can pull the defender back from the brink.</p>
+<section class="land foundry">
+<img class="prop wide-only" style="left:8%;top:58px;width:84px" src="assets/img/art/foundry-hazardplate-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:5%;bottom:64px;width:70px" src="assets/img/art/foundry-barrel-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="right:2%;bottom:70px;width:70px" src="assets/img/art/foundry-crate-0.webp" alt="" loading="lazy">
+<div class="inner">
+<div class="split">
+<div>
+<h2>Put a build together</h2>
+<p>There are 30 towers, 32 weapons and 12 drones. Weapons fire in chains, spirals, beams, cones and waves, and they burn, poison, slow or shove whatever they hit.</p>
+<p>Everything levels up as you use it.</p>
 </div>
-<figure class="shot glow-violet reveal">
-<button type="button" data-full="assets/img/screens/power-up-mid-run.jpg" data-caption="Power up mid-run: draft blessings and spend Overtones as you fight.">
-<img src="assets/img/screens/power-up-mid-run.jpg" alt="A blessing offer over a run, its cards side by side." width="1600" height="900" loading="lazy">
-</button>
-</figure>
+<img class="screen" src="assets/img/screens/weapons.jpg" alt="The weapons page in the game" loading="lazy">
 </div>
-</section>
-<section class="section" id="build">
-<div class="wrap">
-<div class="section-head reveal">
-<p class="eyebrow">Between the runs</p>
-<h2>Build a defender worth defending</h2>
-<p>What you earn in a run outlasts it. Back at base, every coin and talent point goes into the next attempt.</p>
-</div>
-<div class="cards">
-<article class="card reveal" style="--tint: var(--cyan)">
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/build-your-loadout.jpg" data-caption="Build your loadout from towers, weapons and drones.">
-<img src="assets/img/screens/build-your-loadout.jpg" alt="The Weapons page, its weapons laid out as tiles beside the one chosen." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<div class="card-body">
-<h3>Loadout</h3>
-<p>30 towers decide what your defender is, 32 weapons arm it, and 12 drones across 4 roles circle it in battle. Mix chains of lightning, frost spirals, sweeping beams and waves, burn, slow and knockback to suit the build, and level each one as you play.</p>
-</div>
-</article>
-<article class="card reveal" style="--tint: var(--pink)">
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/augment-every-stat.jpg" data-caption="Augments raise every stat: Overtones for a run, coins for good.">
-<img src="assets/img/screens/augment-every-stat.jpg" alt="The Augments page, its augments laid out as tiles by group." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<div class="card-body">
-<h3>Augments</h3>
-<p>Coins buy augments that raise every stat for good. The Overtones a run pays raise them further, for that run alone.</p>
-</div>
-</article>
-</div>
-<div class="cards">
-<article class="card reveal" style="--tint: var(--gold)">
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/talent-tree.jpg" data-caption="Grow the talent tree.">
-<img src="assets/img/screens/talent-tree.jpg" alt="The Talents page: a branching tree of upgrade nodes." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<div class="card-body">
-<h3>Talents</h3>
-<p>Enemies drop talent points. Spend them on a sprawling tree that branches toward health, damage, coin or control, and unlocks new tools along the way. Change your mind later with a respec.</p>
-</div>
-</article>
-<article class="card reveal" style="--tint: var(--violet)">
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/research.jpg" data-caption="Research keeps finishing while you are away.">
-<img src="assets/img/screens/research.jpg" alt="The Research page, with its research slots at work." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<div class="card-body">
-<h3>Research</h3>
-<p>Start research in your slots and let it run. Each project improves something permanently, from blessing rerolls to the pace of offers, and it keeps working while you are away.</p>
-</div>
-</article>
+<div class="towers">
+<img src="assets/img/art/launch-pod.webp" alt="Launch Pod" width="78" height="78" loading="lazy">
+<img src="assets/img/art/sapphire-bastion.webp" alt="Sapphire Bastion" width="78" height="78" loading="lazy">
+<img src="assets/img/art/stoneguard-core.webp" alt="Stoneguard Core" width="78" height="78" loading="lazy">
+<img src="assets/img/art/thorned-citadel-prime.webp" alt="Thorned Citadel Prime" width="78" height="78" loading="lazy">
+<img src="assets/img/art/adamantine-fortress.webp" alt="Adamantine Fortress" width="78" height="78" loading="lazy">
+<img src="assets/img/art/burst-array.webp" alt="Burst Array" width="78" height="78" loading="lazy">
+<img src="assets/img/art/volley-spire.webp" alt="Volley Spire" width="78" height="78" loading="lazy">
+<img src="assets/img/art/cataclysm-forge.webp" alt="Cataclysm Forge" width="78" height="78" loading="lazy">
+<img src="assets/img/art/maelstrom-spire.webp" alt="Maelstrom Spire" width="78" height="78" loading="lazy">
+<img src="assets/img/art/stormspire-apex.webp" alt="Stormspire Apex" width="78" height="78" loading="lazy">
+<img src="assets/img/art/copper-cache.webp" alt="Copper Cache" width="78" height="78" loading="lazy">
+<img src="assets/img/art/market-shelter.webp" alt="Market Shelter" width="78" height="78" loading="lazy">
+<img src="assets/img/art/silver-mint.webp" alt="Silver Mint" width="78" height="78" loading="lazy">
+<img src="assets/img/art/veteran-s-hall.webp" alt="Veteran&#39;s Hall" width="78" height="78" loading="lazy">
+<img src="assets/img/art/broker-s-bastion.webp" alt="Broker&#39;s Bastion" width="78" height="78" loading="lazy">
+<img src="assets/img/art/investor-s-wall.webp" alt="Investor&#39;s Wall" width="78" height="78" loading="lazy">
+<img src="assets/img/art/gale-turret.webp" alt="Gale Turret" width="78" height="78" loading="lazy">
+<img src="assets/img/art/ironram-engine.webp" alt="Ironram Engine" width="78" height="78" loading="lazy">
+<img src="assets/img/art/glacier-pillar.webp" alt="Glacier Pillar" width="78" height="78" loading="lazy">
+<img src="assets/img/art/frosthold-nexus.webp" alt="Frosthold Nexus" width="78" height="78" loading="lazy">
+<img src="assets/img/art/witherroot-snare.webp" alt="Witherroot Snare" width="78" height="78" loading="lazy">
+<img src="assets/img/art/hexwood-totem.webp" alt="Hexwood Totem" width="78" height="78" loading="lazy">
+<img src="assets/img/art/gearlock-bastion.webp" alt="Gearlock Bastion" width="78" height="78" loading="lazy">
+<img src="assets/img/art/stillwater-spire.webp" alt="Stillwater Spire" width="78" height="78" loading="lazy">
+<img src="assets/img/art/ember-shrine.webp" alt="Ember Shrine" width="78" height="78" loading="lazy">
+<img src="assets/img/art/ashen-pyre.webp" alt="Ashen Pyre" width="78" height="78" loading="lazy">
+<img src="assets/img/art/fault-obelisk.webp" alt="Fault Obelisk" width="78" height="78" loading="lazy">
+<img src="assets/img/art/vortex-shell.webp" alt="Vortex Shell" width="78" height="78" loading="lazy">
+<img src="assets/img/art/crimson-chalice.webp" alt="Crimson Chalice" width="78" height="78" loading="lazy">
+<img src="assets/img/art/sanguine-reliquary.webp" alt="Sanguine Reliquary" width="78" height="78" loading="lazy">
 </div>
 </div>
 </section>
-<section class="section" id="field-guide">
-<div class="wrap">
-<div class="section-head center reveal">
-<p class="eyebrow">Field guide</p>
-<h2>What comes out of the dark</h2>
-<p>14 kinds of enemy, and every one has a way to ruin your run.</p>
-</div>
-<div class="roster">
-<article class="entry reveal" style="--tint: var(--green)">
-<img src="assets/img/icons/venom-spitter.png" alt="" width="88" height="88" loading="lazy">
+<section class="land tundra">
+<img class="prop wide-only" style="left:56%;bottom:26px;width:140px" src="assets/img/art/tundra-icelake-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="right:3%;top:56px;width:88px" src="assets/img/art/tundra-pine-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="right:2%;bottom:90px;width:84px" src="assets/img/art/tundra-pine-1.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="left:4%;bottom:90px;width:80px" src="assets/img/art/tundra-snowrock-0.webp" alt="" loading="lazy">
+<div class="inner split">
+<img class="screen" src="assets/img/screens/talents.jpg" alt="Part of the talent tree" loading="lazy">
 <div>
-<h3>Venom Spitter</h3>
-<p class="tag">Elite</p>
-<blockquote>A mutated creature that has learned to weaponize its own venom, the Venom Spitter keeps its distance and rains searing shots on whatever stands in its way.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: var(--violet)">
-<img src="assets/img/icons/phantom-shade.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Phantom Shade</h3>
-<p class="tag">Boss</p>
-<blockquote>A wraith torn between dimensions, the Phantom Shade tears through defenses with blinding speed and periodically phases out all debuffs, becoming briefly untouchable by status effects. Everything it passes through comes out colder.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: var(--gold)">
-<img src="assets/img/icons/artillery-monarch.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Artillery Monarch</h3>
-<p class="tag">Boss</p>
-<blockquote>A siege weapon given dreadful sentience, the Artillery Monarch lobs incendiary shells from extreme range and brands its victims with a debuff that chokes their healing for precious seconds.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: #e0a36b">
-<img src="assets/img/icons/overlord-juggernaut.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Overlord Juggernaut</h3>
-<p class="tag">Boss</p>
-<blockquote>A towering war-machine of granite and fury, the Overlord Juggernaut cannot be knocked aside &#8212; it simply advances until something breaks, and it is rarely the Juggernaut.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: var(--green)">
-<img src="assets/img/icons/mother-matrix.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Mother Matrix</h3>
-<p class="tag">Boss</p>
-<blockquote>A colossal mechanized hive-queen, the Mother Matrix crawls toward the defender while birthing fresh Swarm Bots and Healer Drones from its cavernous chassis. Whatever is growing in there stopped being entirely mechanical some time ago.</blockquote>
-</div>
-</article>
-<article class="entry ultra reveal" style="--tint: var(--violet)">
-<img src="assets/img/icons/harbinger.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Harbinger</h3>
-<p class="tag">Summoned</p>
-<blockquote>Whatever the Beacons call, it was not built and it does not hurry. The Harbinger arrives whole, takes its time between blows, and leaves a relic of itself behind when something finally breaks it. Nothing pushes it.</blockquote>
-</div>
-</article>
-</div>
-<div class="roster-divider"></div>
-<div class="section-head center reveal">
-<p class="eyebrow">Armory</p>
-<h2>And what stands against it</h2>
-<p>30 towers, each with its own story and its own answer to the waves.</p>
-</div>
-<div class="roster">
-<article class="entry reveal" style="--tint: var(--cyan)">
-<img src="assets/img/icons/sapphire-bastion.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Sapphire Bastion</h3>
-<p class="tag">Healing Done legacy, Silver tier</p>
-<blockquote>Grown from sapphire-laced permafrost, this bastion channels glacial energy to mend its own wounds faster than anything on the field can open them. It is not the largest thing to stand against a wave, only the hardest to finish.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: var(--green)">
-<img src="assets/img/icons/thorned-citadel-prime.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Thorned Citadel Prime</h3>
-<p class="tag">Ascension 3, wave 500</p>
-<blockquote>A fortress reclaimed by the wild, its walls draped in razor-tipped vines that snap back at anything foolish enough to strike it. Enemies who attack the Thorned Citadel Prime are slowly undone by their own aggression.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: var(--gold)">
-<img src="assets/img/icons/stormspire-apex.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Stormspire Apex</h3>
-<p class="tag">Ascension 8, wave 100</p>
-<blockquote>A storm-tuned spire that draws lightning directly from the upper atmosphere and pushes all of it through whatever is bolted to it. It adds nothing to the rate of fire and does not need to &#8212; one shot from the Stormspire Apex is the whole argument.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: #9fd8ff">
-<img src="assets/img/icons/frosthold-nexus.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Frosthold Nexus</h3>
-<p class="tag">Ascension 2, wave 250</p>
-<blockquote>A nexus of absolute zero energy locked inside a shimmering frost lattice. Its cold bites a little deeper than an ordinary chill, but that is not the point: whatever it slows simply never warms up again.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: var(--pink)">
-<img src="assets/img/icons/maelstrom-spire.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Maelstrom Spire</h3>
-<p class="tag">Ascension 3, wave 125</p>
-<blockquote>Born from a convergence of storm, fire, and primordial force, the Maelstrom Spire turns every shot fired from it into weather: every blast spreads wider and every burn it leaves bites deeper. Nothing it hosts hits one target ever again.</blockquote>
-</div>
-</article>
-<article class="entry reveal" style="--tint: #ff8a5c">
-<img src="assets/img/icons/ashen-pyre.png" alt="" width="88" height="88" loading="lazy">
-<div>
-<h3>Ashen Pyre</h3>
-<p class="tag">Ascension 3, wave 90</p>
-<blockquote>A pyre of charred logs that burned down long ago and has smoldered ever since. Its ash settles on everything the defender&#39;s weapons strike, and under that ash no wound mends for a long, long time.</blockquote>
-</div>
-</article>
+<h2>Lose, spend, go again</h2>
+<p>During a run you pick blessings and spend Overtones. Both are gone when it ends.</p>
+<p>Coins, talent points and research stay. The talent tree has four branches (economy, defense, offense, control) and you can respec it. Research keeps going while the game is closed.</p>
+<p>Get far enough and you ascend: tougher enemies, better pay, and new systems to unlock.</p>
 </div>
 </div>
 </section>
-<section class="section" id="the-climb">
-<div class="wrap split">
-<div class="split-text reveal">
-<p class="eyebrow">The long climb</p>
-<h2>There is always another ascension</h2>
-<p>Clear enough waves and the next ascension opens. Each one makes the enemy far stronger and pays far better coin, and reaching its breakpoints unlocks whole new systems for your account.</p>
-<p>Claim your Signal Cache, pick a battlefield and an ascension, and press Play. The center is waiting.</p>
-</div>
-<figure class="shot glow-cyan reveal">
-<button type="button" data-full="assets/img/screens/hero.jpg" data-caption="Hold the center. Climb the loop.">
-<img src="assets/img/screens/hero.jpg" alt="The game&#39;s name over a late-game run, the defender&#39;s weapons spiraling out through a crowd of enemies." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-</div>
-<div class="wrap">
-<div class="pillars">
-<article class="pillar reveal" style="--tint: var(--gold)">
-<span class="step">Ascensions</span>
-<h3>Rise through the ranks</h3>
-<p>Every ascension multiplies what the waves throw at you and what they pay back. Milestones along the way unlock new slots, drones, research, relics and the weekly tournament.</p>
-</article>
-<article class="pillar reveal" style="--tint: var(--violet)">
-<span class="step">Beacons &amp; Relics</span>
-<h3>Call the Harbinger</h3>
-<p>Bosses deep in the ascension ladder drop Beacons. Light one to call the Harbinger into your run, break it, and spend its Relics on permanent upgrades.</p>
-</article>
-<article class="pillar reveal" style="--tint: var(--pink)">
-<span class="step">Weekly tournament</span>
-<h3>Climb the leagues</h3>
-<p>Each week brings a new tournament with its own twist. Fight through your bracket, earn rewards and move up a league, or hold the line against the drop.</p>
-</article>
-</div>
-</div>
-</section>
-<section class="section" id="gallery">
-<div class="wrap">
-<div class="section-head center reveal">
-<p class="eyebrow">Gallery</p>
-<h2>Straight from the game</h2>
-<p>Tap any screenshot to see it full size.</p>
-</div>
-<div class="gallery reveal">
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/hero.jpg" data-caption="Hold the center. Climb the loop.">
-<img src="assets/img/screens/hero.jpg" alt="The game&#39;s name over a late-game run, the defender&#39;s weapons spiraling out through a crowd of enemies." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/ways-to-fire.jpg" data-caption="Every way to fire, mixed into one loadout.">
-<img src="assets/img/screens/ways-to-fire.jpg" alt="The defender&#39;s weapons firing chains, bounces, waves and beams at the enemies around it." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/build-your-loadout.jpg" data-caption="Build your loadout from towers, weapons and drones.">
-<img src="assets/img/screens/build-your-loadout.jpg" alt="The Weapons page, its weapons laid out as tiles beside the one chosen." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/power-up-mid-run.jpg" data-caption="Power up mid-run: draft blessings and spend Overtones as you fight.">
-<img src="assets/img/screens/power-up-mid-run.jpg" alt="A blessing offer over a run, its cards side by side." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/augment-every-stat.jpg" data-caption="Augments raise every stat: Overtones for a run, coins for good.">
-<img src="assets/img/screens/augment-every-stat.jpg" alt="The Augments page, its augments laid out as tiles by group." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/talent-tree.jpg" data-caption="Grow the talent tree.">
-<img src="assets/img/screens/talent-tree.jpg" alt="The Talents page: a branching tree of upgrade nodes." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/research.jpg" data-caption="Research keeps finishing while you are away.">
-<img src="assets/img/screens/research.jpg" alt="The Research page, with its research slots at work." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-<figure class="shot">
-<button type="button" data-full="assets/img/screens/living-maps.jpg" data-caption="Living maps, each hiding secrets.">
-<img src="assets/img/screens/living-maps.jpg" alt="Every battlefield side by side, from grassland to the void." width="1600" height="900" loading="lazy">
-</button>
-</figure>
-</div>
-</div>
-</section>
-<section class="section" id="faq">
-<div class="wrap">
-<div class="section-head center reveal">
-<p class="eyebrow">Questions</p>
-<h2>About Harmonic Loop</h2>
-<p>The short answers.</p>
-</div>
-<div class="faq reveal">
-<article>
-<h3>What kind of game is Harmonic Loop?</h3>
-<p>Harmonic Loop is a roguelite tower defense game. You hold a single, stationary defender at the center of the field against endless waves of enemies. During a run you draft blessings and spend Overtones to power it up; between runs your coins, talent points and research make every next run reach further.</p>
-</article>
-<article>
-<h3>When does Harmonic Loop come out, and on what?</h3>
-<p>Harmonic Loop is coming soon to Android (Google Play), iOS (App Store) and PC (Steam). Join the Discord to hear the moment it launches.</p>
-</article>
-<article>
-<h3>Is Harmonic Loop free?</h3>
-<p>Yes, it is free to play, with optional purchases. Ads are only on phones and tablets, and only play when you choose to watch one.</p>
-</article>
-<article>
-<h3>What games is Harmonic Loop like?</h3>
-<p>If you enjoy tower defense where one tower holds the center, incremental games where the numbers keep climbing, and roguelites where every run starts fresh but your account keeps growing stronger, it is built for you.</p>
-</article>
-<article>
-<h3>How much is there to unlock?</h3>
-<p>30 towers, 32 weapons and 12 drones to build a loadout from, 14 kinds of enemy across 6 battlefields, a talent tree, research, relics, an ascension ladder and a weekly tournament.</p>
-</article>
-<article>
-<h3>Do I need to be online to play?</h3>
-<p>No. Harmonic Loop plays offline as a guest. Purchases, the weekly tournament, the leaderboards and the cloud save need a connection and a signed-in Unity account.</p>
-</article>
-</div>
-</div>
-</section>
-<section class="section" style="padding-top: 0">
-<div class="wrap">
-<div class="closing reveal">
-<img src="assets/img/logo.png" alt="" width="96" height="96">
-<h2>The center is waiting</h2>
-<p>One defender. Endless waves. See how far up the loop you can climb.</p>
-<p><a class="button button-primary" href="https://discord.gg/uu37kWzzvQ">Join the Discord</a></p>
-</div>
+<section class="land void" id="questions">
+<img class="prop" style="right:5%;top:58px;width:96px" src="assets/img/art/void-voidplatform-0.webp" alt="" loading="lazy">
+<img class="prop wide-only" style="right:22%;top:130px;width:60px" src="assets/img/art/void-voidcrystal-1.webp" alt="" loading="lazy">
+<div class="inner">
+<h2>Questions</h2>
+<dl>
+<div><dt>What kind of game is Harmonic Loop?</dt><dd>Tower defense with a bit of roguelite and a lot of incremental. The defender shoots on its own. You decide what it carries, what it picks up during the run, and what to spend on afterwards.</dd></div>
+<div><dt>When does it come out?</dt><dd>Soon, on Android (Google Play), iOS (App Store) and PC (Steam). There is no date yet. Discord will hear first.</dd></div>
+<div><dt>Is it really free?</dt><dd>Yes, with optional purchases. Ads are only on phones and tablets, and only play when you choose to watch one.</dd></div>
+<div><dt>Which maps are there?</dt><dd>The 6 on this page: Verdant Basin, Tidewater Shoals, Ashen Crater, Rustworks Yard, Frostbound Plateau and Void Expanse. They have a few secrets in them.</dd></div>
+<div><dt>Do I need to be online to play?</dt><dd>No. Harmonic Loop plays offline as a guest. Purchases, the weekly tournament, the leaderboards and the cloud save need a connection and a signed-in Unity account.</dd></div>
+</dl>
+<p><a class="button" href="https://discord.gg/uu37kWzzvQ">Join the Discord</a></p>
 </div>
 </section>
 </main>
@@ -439,12 +202,5 @@
 </nav>
 </div>
 </footer>
-<dialog class="lightbox" aria-label="Screenshot">
-<img src="" alt="">
-<div class="lightbox-bar">
-<span class="lightbox-caption"></span>
-<button type="button" data-close>Close</button>
-</div>
-</dialog>
 </body>
 </html>
