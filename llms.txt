@@ -12,7 +12,7 @@ Tower defense with a bit of roguelite and a lot of incremental. The defender sho
 
 ### When does it come out?
 
-Soon, on Android (Google Play), iOS (App Store) and PC (Steam). There is no date yet. Discord will hear first.
+It is out now on Android (Google Play), and coming to iOS (App Store) and PC (Steam).
 
 ### Is it really free?
 
